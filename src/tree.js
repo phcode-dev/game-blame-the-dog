@@ -1,5 +1,5 @@
 // The tree: real needles on real twigs, instanced. It leans about its foot like a pendulum and goes over if you ask it to.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { topper } from './phoenix.js';
 const TAU = Math.PI * 2; export function rng(seed) { let s = seed; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // one spray: a stem with side twigs, every needle its own folded blade. Grows along +z, 1 unit long.
@@ -30,8 +30,8 @@ export function makeTree({ H = 2.12, density = 1, needles }) {
   const curve = new THREE.CatmullRomCurve3(pts), wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 1300, 0.0021, 4), new THREE.MeshStandardMaterial({ color: '#0d1f12', roughness: 0.5 })); lean.add(wire);
   const NB = 170, bulbG = new THREE.SphereGeometry(0.0062, 8, 8).scale(1, 1.75, 1), bulbM = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), bulbs = new THREE.InstancedMesh(bulbG, bulbM, NB), cols = [], warm = new THREE.Color('#ffb45c'); { const m = new THREE.Matrix4(); for (let i = 0; i < NB; i++) { const p = curve.getPointAt((i + 0.5) / NB), o = p.clone().setY(0).normalize(); m.makeRotationFromEuler(new THREE.Euler(r() * 0.8, r() * 6, r() * 0.8)).setPosition(p.x + o.x * 0.012, p.y + 0.004, p.z + o.z * 0.012); bulbs.setMatrixAt(i, m); cols.push(warm.clone().multiplyScalar(5 + r() * 3)); bulbs.setColorAt(i, cols[i]); } } bulbs.frustumCulled = false; lean.add(bulbs);
   const lamps = [[0.35, 0.7, 0.35], [-0.35, 1.05, 0.28], [0.12, 1.55, -0.2]].map((p) => { const l = new THREE.PointLight('#ffb067', 1.5, 5, 1.6); l.position.set(...p); lean.add(l); return l; });
-  // the star
-  const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? 0.045 : 0.105; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, -Math.sin(a) * q); } sh.closePath(); const star = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.014, bevelSegments: 3 }).translate(0, 0, -0.006), new THREE.MeshStandardMaterial({ color: '#e9b44c', metalness: 1, roughness: 0.24, emissive: '#ff9d2e', emissiveIntensity: 0.35 })); star.position.y = H + 0.06; star.castShadow = true; lean.add(star);
+  // on top, where other houses have a star
+  const star = topper(); star.rotation.y = -0.75; star.position.y = H + 0.045; lean.add(star);
   // stand
   const iron = new THREE.MeshStandardMaterial({ color: '#4a0f0c', roughness: 0.38, metalness: 0.35 }), pot = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.02], [0.13, 0.02], [0.165, 0.05], [0.185, 0.2], [0.2, 0.215], [0.2, 0.235], [0.178, 0.235], [0.17, 0.12], [0, 0.12]].map((p) => new THREE.Vector2(...p)), 40), iron); pot.castShadow = pot.receiveShadow = true; root.add(pot); const water = new THREE.Mesh(new THREE.CircleGeometry(0.172, 32).rotateX(-Math.PI / 2).translate(0, 0.185, 0), new THREE.MeshStandardMaterial({ color: '#0a1210', roughness: 0.03, metalness: 0.2 })); root.add(water);
   // where ornaments can hang: out at the tips
