@@ -143,6 +143,44 @@ kbd { font: 700 15px/1 var(--form); background: var(--cream); color: var(--ink);
 /* first sight */
 #start { position: fixed; inset: 0; z-index: 9; display: grid; align-content: end; justify-items: start; padding: 0 clamp(22px, 6vw, 96px) clamp(40px, 9vh, 100px); background: #0c0907; transition: background 1.4s, opacity .5s; pointer-events: none; }
 #start.ready { background: linear-gradient(75deg, rgba(8, 5, 3, .82), rgba(8, 5, 3, .15) 52%, transparent); }
+/* The story, told while the game loads. It has to run while everything else is busy, so only place, size and strength ever change:
+   the browser can do those by itself, without asking the page */
+#tale, #tale i, .shot, .move, .move img { position: absolute; }
+#tale { inset: 0; z-index: -1; overflow: hidden; background: #0c0907; transition: opacity .9s; }
+.shot { inset: 0; visibility: hidden; }
+.shot.on { visibility: visible; }
+.move { inset: 0; will-change: transform; }
+.move img { width: 100%; height: 100%; object-fit: cover; }
+#mantel .move { right: auto; width: max(100%, 275vh); }
+#you .move { transform-origin: 42% 24%; } #you img { object-position: 38% 50%; }
+#dog .move { transform-origin: 24% 32%; } #dog img { object-position: 20% 50%; }
+.fire { inset: 0; background: radial-gradient(44% 60% at 50% 100%, rgba(255, 150, 60, .5), transparent); animation: flicker 1.7s infinite; will-change: opacity; }
+#dog .fire { background: radial-gradient(30% 46% at 24% 56%, rgba(255, 150, 60, .5), transparent); }
+@keyframes flicker { 0%, 100% { opacity: .3; } 12% { opacity: .75; } 21% { opacity: .42; } 38% { opacity: .95; } 47% { opacity: .5; } 63% { opacity: .82; } 76% { opacity: .36; } 88% { opacity: .7; } }
+.shade { inset: 0; background: linear-gradient(20deg, rgba(8, 5, 3, .9), rgba(8, 5, 3, .42) 28%, transparent 54%); }
+/* every cut is the cat blinking */
+.blink { left: -20vw; width: 140vw; height: 150vh; will-change: transform; }
+.blink.up { bottom: 100vh; background: radial-gradient(60% 46vh at 50% 100%, transparent 99%, #0c0907 100%); }
+.blink.lo { top: 100vh; background: radial-gradient(60% 46vh at 50% 0, transparent 99%, #0c0907 100%); }
+.face { --d: min(29vw, 46vh); position: absolute; left: 50%; top: 40%; transition: transform .9s cubic-bezier(.3, 0, .2, 1); }
+.eye { position: absolute; width: var(--d); height: var(--d); top: calc(var(--d) * -.5); left: calc(var(--d) * -1.24); rotate: 7deg; }
+.eye + .eye { left: calc(var(--d) * .24); rotate: -7deg; }
+.ball { inset: 0; border-radius: 50%; transition: transform .28s ease-out; background: radial-gradient(circle, transparent 47%, rgba(40, 18, 4, .75) 63%, #0c0907 70%), linear-gradient(rgba(10, 4, 0, .72), transparent 44%), radial-gradient(56% 34% at 50% 82%, rgba(255, 240, 170, .5), transparent),
+  repeating-conic-gradient(rgba(60, 26, 2, .3) 0 .7deg, transparent 1.9deg 5.1deg, rgba(60, 26, 2, .16) 5.9deg, transparent 7.3deg), repeating-conic-gradient(transparent 0 2.2deg, rgba(255, 244, 180, .26) 3.1deg, transparent 4.3deg 9.4deg, rgba(90, 40, 4, .28) 10.3deg, transparent 11.9deg), repeating-conic-gradient(rgba(255, 226, 130, .13) 0 1deg, transparent 2.1deg 3.1deg),
+  radial-gradient(circle, #a9b04a 0 15%, #cdb544 25%, #e6a733 40%, #c9771f 54%, #7a3d10 68%); }
+.slit { left: 24%; top: 13%; width: 52%; height: 74%; border-radius: 50%; background: #050302; transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+/* the pupils stand upright, and both eyes reflect the same window */
+.slit { rotate: -7deg; } .eye + .eye .slit { rotate: 7deg; } .eye + .eye .glint { rotate: -1deg; }
+.glint { left: 25%; top: 21%; width: 15%; height: 19%; opacity: .92; rotate: -15deg; background: linear-gradient(#e9f1ff 0 0) 0 0 / 45% 45% no-repeat, linear-gradient(#e9f1ff 0 0) 100% 0 / 45% 45% no-repeat, linear-gradient(#cfdcf6 0 0) 0 100% / 45% 45% no-repeat, linear-gradient(#cfdcf6 0 0) 100% 100% / 45% 45% no-repeat; }
+.lid { left: -25%; width: 150%; height: 200%; will-change: transform; transition: transform .5s cubic-bezier(.3, 0, .2, 1); }
+.lid.up { bottom: 38%; background: radial-gradient(37.5% 27.5% at 50% 100%, transparent 96%, #190d06 98%, #0c0907 100%); }
+.lid.lo { top: 56%; background: radial-gradient(37.5% 16% at 50% 0, transparent 94%, #190d06 97%, #0c0907 100%); }
+#tell { position: absolute; left: clamp(22px, 6vw, 96px); right: 22px; bottom: calc(clamp(40px, 9vh, 100px) + 138px); margin: 0 !important; max-width: none !important; font: 400 clamp(62px, 9.4vw, 148px)/.8 var(--hand) !important; letter-spacing: -.008em; text-wrap: balance; text-shadow: 0 2px 30px rgba(8, 5, 3, .8); will-change: transform, opacity; }
+#start.telling h1, #start.telling #sub, #start:not(.can) #go { opacity: 0; }
+#start #go { transition: opacity .5s, scale .15s; }
+#start.can #walk { opacity: 0; }
+#start.landed h1 { animation: slam .5s cubic-bezier(.2, 1.4, .4, 1); transform-origin: 0 100%; }
+#start.ready #tale { opacity: 0; }
 #start.gone { opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
 #start h1 { font: 400 clamp(92px, 17vw, 262px)/.7 var(--hand); letter-spacing: -.012em; text-wrap: balance; margin-left: -.03em; }
 #start p { font: 400 clamp(30px, 2.9vw, 44px)/1 var(--scrawl); margin: 1.7em 0 .8em; max-width: 24em; }
@@ -158,7 +196,6 @@ kbd { font: 700 15px/1 var(--form); background: var(--cream); color: var(--ink);
 #walk .next { animation: blink .9s ease-in-out infinite alternate !important; }
 #walk .next + .next { animation-delay: .22s !important; } #walk .next + .next + .next { animation-delay: .44s !important; }
 @keyframes blink { from { opacity: .16; } to { opacity: .95; } }
-#start.ready #walk { opacity: 0; }
 .waiting canvas { cursor: pointer; }
 
 /* away from the game */
@@ -256,12 +293,13 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
   .sheet header { flex-direction: column-reverse; align-items: start; gap: 6px; } .sheet h2 { text-align: left; }
   .sheet fieldset { gap: 0 12px; }
 }
+@media (min-aspect-ratio: 17/10) { .face { --d: min(27vw, 42vh); top: 36%; } }
 @media (max-height: 520px) {
-  #list { display: none; } #start h1 { font-size: 26vh; } #title b { font-size: 48vh; } #eye { top: 104px; } #stamp { top: 12vh; }
+  #list { display: none; } #start h1 { font-size: 20vh; } #start #sub { margin: 1.1em 0 .5em; } #walk { margin-top: 8px; height: 18px; } #tell { bottom: calc(9vh + 88px); font-size: 17vh !important; } .face { --d: 38vh; left: 66%; top: 32%; } .shade { background: linear-gradient(20deg, rgba(8, 5, 3, .94), rgba(8, 5, 3, .5) 40%, transparent 66%); } #title b { font-size: 48vh; } #eye { top: 104px; } #stamp { top: 12vh; }
   #hint { bottom: 12px; } #say { bottom: 62px; } #start p { margin: .4em 0; }
   #pad [data-act=paw] { bottom: 58px; } #pad [data-act=jump] { bottom: 48px; } #pad [data-act=meow] { bottom: 154px; } #pad [data-act=sit] { bottom: 128px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } #stamp.on { animation: none !important; translate: -50% 0; } .pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; } #stamp.on { animation: none !important; translate: -50% 0; } .pop { animation: none; } #tale * { transition: none !important; } }
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/","three/examples/jsm/":"./vendor/three/examples/jsm/","postprocessing":"./vendor/postprocessing/index.js","n8ao":"./vendor/n8ao/N8AO.js"}}</script>
 </head>
@@ -300,10 +338,47 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
 <a id="made" href="https://phcode.dev" target="_blank" rel="noopener"><svg viewBox="50 48 221 241" aria-hidden="true"><path d="M257.583 56.2967C258.298 54.3675 255.688 53.1297 254.102 54.6463L187.606 118.235C186.805 119.001 186.763 120.139 187.51 120.823L219.539 150.151C220.615 151.136 222.596 150.617 223.117 149.213L257.583 56.2967Z" fill="#FAAA47"/><path d="M174.217 195.848C172.782 195.904 171.992 194.09 172.815 192.628L204.185 136.894C204.817 135.771 206.099 135.466 206.92 136.243L262.232 188.619C263.52 189.839 262.631 192.423 260.9 192.49L174.217 195.848Z" fill="#FE8515"/><path d="M185.215 174.749C183.759 175.681 181.831 174.725 181.971 173.14L186.551 121.211C186.697 119.553 188.942 118.764 190.179 119.935L221.049 149.158C221.922 149.984 221.739 151.355 220.666 152.043L185.215 174.749Z" fill="#FE9615"/><path d="M57.785 191.426C55.7284 191.362 55.5663 188.477 57.5689 187.58L141.535 149.966C142.547 149.512 143.616 149.902 143.968 150.852L159.057 191.575C159.563 192.943 158.336 194.582 156.839 194.535L57.785 191.426Z" fill="#FAAA47"/><path d="M218.469 166.826C219.061 165.518 217.68 164.103 216.015 164.314L152.567 172.356C151.289 172.518 150.522 173.591 150.933 174.643L178.59 245.621C179.234 247.274 181.962 247.425 182.677 245.847L218.469 166.826Z" fill="#FE8515"/><path d="M194.78 169.058C196.193 168.061 196.034 165.914 194.513 165.446L144.689 150.11C143.099 149.621 141.522 151.402 142.14 152.989L157.567 192.599C158.003 193.719 159.342 194.067 160.384 193.332L194.78 169.058Z" fill="#FE9615"/><path d="M265.128 280.41C265.76 282.329 263.472 283.867 261.933 282.559L158.724 194.827C158.317 194.481 158.066 193.987 158.025 193.454L152.393 119.368C152.275 117.82 153.89 116.734 155.279 117.427L221.775 150.575C222.253 150.814 222.615 151.233 222.782 151.74L265.128 280.41Z" fill="#FF5500"/></svg><span>Made with <b>Phoenix Code</b></span></a>
 
 <main id="start">
+  <div id="tale" aria-hidden="true">
+    <div class="shot" id="mantel"><div class="move"><img data-src="assets/story/mantel.avif" alt=""><i class="fire"></i></div></div>
+    <div class="shot" id="you"><div class="move"><img data-src="assets/story/you.avif" alt=""></div></div>
+    <div class="shot" id="dog"><div class="move"><img data-src="assets/story/dog.avif" alt=""><i class="fire"></i></div></div>
+    <div class="shot" id="eyes"><div class="face"><div class="eye"><i class="ball"><i class="slit"></i><i class="glint"></i></i><i class="lid up"></i><i class="lid lo"></i></div><div class="eye"><i class="ball"><i class="slit"></i><i class="glint"></i></i><i class="lid up"></i><i class="lid lo"></i></div></div></div>
+    <i class="shade"></i><i class="blink up"></i><i class="blink lo"></i>
+  </div>
+  <p id="tell" aria-live="polite"></p>
   <h1>Blame<br>the dog</h1>
-  <p>Three in the morning, Christmas Eve. You are the cat.</p>
+  <p id="sub">Three in the morning, Christmas Eve. You are the cat.</p>
   <button id="go" disabled>Everyone’s asleep…</button><div id="walk" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg></div>
 </main>
+<script>
+// The story of the night, told while the game arrives. It starts before anything else has loaded and needs nothing but this page and three small pictures.
+// The game asks how much has been told, and carries on from there
+{ const $ = (q) => document.querySelector(q), all = (q) => [...document.querySelectorAll(q)], start = $('#start'), tell = $('#tell'), sub = $('#sub'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, get = (s, k) => { try { return s.getItem(k); } catch { return null; } }, nap = (ms) => new Promise((f) => setTimeout(f, ms));
+  const known = /[?&](skip|bake|fixed)\b/.test(location.search) || get(sessionStorage, 'again') === '1' || get(localStorage, 'dog:told') === '1', SHUT = [['.blink.up', 'translateY(96vh)'], ['.blink.lo', 'translateY(-96vh)']];
+  let now = '', at = -1, timer = 0, over = false, can = null, mood = [0, 0, 1], see = [0, 0];
+  // the eyes: how far each lid is down (0 to 1), how wide the pupils are, and where they look
+  const eyes = (lid = 0, slant = 0, wide = 1) => { mood = [lid, slant, wide]; all('.lid.up').forEach((l, i) => (l.style.transform = `translateY(${lid * 31}%) rotate(${(i ? -1 : 1) * slant}deg)`)); all('.lid.lo').forEach((l) => (l.style.transform = `translateY(${-lid * 5}%)`)); all('.slit').forEach((s) => (s.style.transform = `scaleX(${wide})`)); }, look = (x, y) => { see = [x, y]; all('.ball').forEach((b) => (b.style.transform = `translate(${x * 9}%, ${y * 7}%)`)); };
+  const wink = (ms = 210) => { if (calm) return; all('.lid.up').forEach((l) => l.animate([{}, { transform: 'translateY(41%)', offset: 0.45 }, {}], { duration: ms, easing: 'ease-in-out' })); };
+  const cut = async (to, first) => { if (to === now) return; const swap = () => { all('.shot').forEach((s) => s.classList.toggle('on', s.id === to)); now = to; }; if (calm || first) return swap(); const lids = (from, till, ms, easing) => Promise.race([nap(ms + 400), Promise.all(SHUT.map(([q, t]) => $(q).animate([{ transform: from ? t : 'none' }, { transform: till ? t : 'none' }], { duration: ms, easing, fill: 'forwards' }).finished))]); await lids(0, 1, 170, 'ease-in'); swap(); lids(1, 0, 330, 'cubic-bezier(.2, .7, .3, 1)'); };
+  const say = (t) => { tell.textContent = t; if (!calm) tell.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .3, 1)' }); };
+  // walk along the mantelpiece until this stocking (0 to 1 across the picture) is in the middle of the screen
+  let was = 0; const walk = (x, ms) => { const m = $('#mantel .move'), w = m.offsetWidth, to = Math.max(0, Math.min(w - innerWidth, x * w - innerWidth * (innerWidth > innerHeight ? 0.42 : 0.5))), a = `translateX(${-was}px)`, b = `translateX(${-to}px)`; was = to; calm ? (m.style.transform = b) : m.animate([{ transform: a }, { transform: b }], { duration: ms, easing: 'cubic-bezier(.45, .05, .25, 1)', fill: 'forwards' }); }, near = (q, ms) => calm || $(q + ' .move').animate([{ transform: 'scale(1.01)' }, { transform: 'scale(1.1)' }], { duration: ms, easing: 'linear', fill: 'forwards' });
+  const BEATS = [
+    ['eyes', 'Three in the morning. Christmas Eve.', 2700, () => { eyes(1); setTimeout(() => eyes(0, 0, 0.95), 160); setTimeout(() => look(-0.9, 0.1), 1100); setTimeout(() => look(0.8, 0), 1750); }],
+    ['mantel', 'One for Mum.', 1550, () => { was = 0; walk(0.12, 10); }], ['mantel', 'One for Dad.', 1350, () => walk(0.26, 800)], ['mantel', 'One for the dog.', 2500, () => walk(0.83, 1500)],
+    ['eyes', 'None for the cat.', 2500, () => { look(0, 0); eyes(0, 0, 0.9); setTimeout(() => wink(260), 520); setTimeout(() => eyes(0.42, 9, 0.2), 1000); }],
+    ['you', 'That’s you.', 2300, () => near('#you', 5200)], ['dog', 'Everybody loves the dog.', 2700, () => near('#dog', 5600)],
+    ['eyes', 'So whatever breaks tonight…', 2500, () => { look(0, 0); eyes(0.46, 10, 0.16); setTimeout(() => look(0.9, 0.1), 700); setTimeout(() => look(0, 0), 1500); }]];
+  const IDLE = ['The fire is taking a minute.', 'The dog is still asleep.', 'So is Dad. You checked.', 'The milk is for Santa. Technically.', 'That glass is very near the edge.'];
+  const reveal = () => { clearInterval(timer); clearTimeout(timer); over = true; if (start.classList.contains('ready')) return; start.classList.remove('telling'); sub.textContent = api.told > 1 ? 'Push things off things. The dog takes the blame.' : 'Three in the morning, Christmas Eve. You are the cat.'; can(); setTimeout(() => { const t = $('#tale'); if (t) t.remove(); }, 1000); };
+  // the title. If the game is not here yet the cat waits too, and watches you
+  const land = async (first) => { clearTimeout(timer); at = BEATS.length; try { localStorage.setItem('dog:told', '1'); } catch { /* fine */ } if (!first) { await cut(''); await nap(260); if (over) return; } tell.textContent = ''; start.classList.remove('telling'); start.classList.add('landed'); if (can) return reveal(); await nap(first ? 0 : 500); if (over || can) return can && !over && reveal(); $('.face').style.transform = innerHeight <= 520 ? 'translate(6vw, 1vh) scale(.88)' : innerWidth > innerHeight ? 'translate(23vw, -6vh) scale(.62)' : 'translateY(-15vh) scale(.92)'; look(0, 0); eyes(1); cut('eyes', true); setTimeout(() => eyes(0, 0, 0.8), 120); let i = 0; timer = setInterval(() => { wink(); if (i % 2 && sub) { sub.textContent = IDLE[(i >> 1) % IDLE.length]; } i++; }, 2600); };
+  const next = async () => { clearTimeout(timer); if (document.hidden) return document.addEventListener('visibilitychange', next, { once: true }); /* nobody is watching: wait */ const i = ++at; if (over) return; if (i >= BEATS.length) return land(); const [scene, words, ms, act] = BEATS[i], pic = $(`#${scene} img`); if (pic) await Promise.race([pic.decode().catch(() => {}), nap(1500)]); if (over || at !== i) return; api.told = i > 6 ? 2 : i > 3 ? 1 : 0; const go = cut(scene, !i); if (scene !== now) { tell.textContent = ''; await go; } if (over || at !== i) return; act(); say(words); timer = setTimeout(next, ms); };
+  const api = (window.story = { told: 0, get over() { return over; }, ready(show) { can = show; if (at >= BEATS.length || over) reveal(); }, stop() { over = true; clearTimeout(timer); clearInterval(timer); if (at < BEATS.length) tell.textContent = ''; } });
+  addEventListener('pointermove', (e) => { if (!over && now === 'eyes') look((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 1.6 - 0.7); }, { passive: true });
+  const poke = (e) => { if (over || can || e.target.closest?.('a, button') || (e.type === 'keydown' && !/^( |Enter|Arrow.*|.)$/.test(e.key))) return; at >= BEATS.length ? wink() : next(); }; addEventListener('click', poke); addEventListener('keydown', poke);
+  if (known) land(true); else { start.classList.add('telling'); all('#tale img').forEach((i) => { i.fetchPriority = 'high'; i.src = i.dataset.src; }); next(); } }
+</script>
 
 <section id="claim" hidden aria-label="Insurance claim">
   <div class="paper"><div class="paws" aria-hidden="true"></div><div class="sheet"></div><div class="foot"><button id="again">Do it again</button><button class="plain" id="share">Tell someone</button><button class="plain" data-credits>Credits</button></div></div>
@@ -317,7 +392,7 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
   <form method="dialog"><button>Close</button></form></dialog>
 <script>
 // if something never arrives, say so and offer another go, whatever part of the game is missing
-window.oops = (e) => { if (window.ready) return; console.error(e); const gl = /webgl/i.test(e && e.message), p = document.querySelector('#start p'), b = document.getElementById('go'); document.getElementById('walk').hidden = true; p.textContent = gl ? 'This browser cannot draw the living room. It needs WebGL 2: try a newer browser, or turn on hardware acceleration.' : 'Something got lost on the way here. Probably the dog.'; b.textContent = 'Try again'; b.disabled = false; b.style.pointerEvents = 'auto'; b.onclick = () => location.reload(); };
+window.oops = (e) => { if (window.ready) return; console.error(e); const gl = /webgl/i.test(e && e.message), p = document.getElementById('sub'), b = document.getElementById('go'), s = document.getElementById('start'); window.story?.stop(); s.classList.remove('telling'); s.classList.add('can'); document.getElementById('tale')?.remove(); document.getElementById('walk').hidden = true; p.textContent = gl ? 'This browser cannot draw the living room. It needs WebGL 2: try a newer browser, or turn on hardware acceleration.' : 'Something got lost on the way here. Probably the dog.'; b.textContent = 'Try again'; b.disabled = false; b.style.pointerEvents = 'auto'; b.onclick = () => location.reload(); };
 </script>
 <script type="module">import('./src/main.js').catch(window.oops);</script>
 </body>
