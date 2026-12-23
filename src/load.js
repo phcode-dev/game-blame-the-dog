@@ -23,5 +23,5 @@ const next = () => { while (busy < 12 && (first.length || later.length)) run(fir
 export function grab(p, wait = false) { if (!files.has(p)) { files.set(p, new Promise((yes, no) => { (wait ? later : first).push({ p, yes, no }); queueMicrotask(next); })); files.get(p).catch(() => {}); } return files.get(p); }
 
 // a picture as an <img>, decoded before anybody needs it
-export async function picture(p) { const i = new Image(), src = URL.createObjectURL(new Blob([await grab(p)], { type: 'image/webp' })); const there = new Promise((yes, no) => { i.onload = yes; i.onerror = no; }); i.src = src; await there; /* a tab in the background may never finish decoding, so do not wait for it for long */ await Promise.race([i.decode().catch(() => {}), nap(document.hidden ? 0 : 2500)]); URL.revokeObjectURL(src); return i; }
+export async function picture(p) { const i = new Image(), src = URL.createObjectURL(new Blob([await grab(p)], { type: 'image/' + p.split('.').pop() })); const there = new Promise((yes, no) => { i.onload = yes; i.onerror = no; }); i.src = src; await there; /* a tab in the background may never finish decoding, so do not wait for it for long */ await Promise.race([i.decode().catch(() => {}), nap(document.hidden ? 0 : 2500)]); URL.revokeObjectURL(src); return i; }
 if (PACKED) globalThis.__wasm = grab('rapier.wasm');
