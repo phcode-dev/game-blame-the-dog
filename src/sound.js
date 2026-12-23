@@ -4,12 +4,14 @@ const FILES = 'meow1 meow2 meow3 meow4 hiss yowl purr bark1 bark2 whine1 whine2 
 const sets = {}; for (const f of FILES) { const k = f.replace(/\d+$/, ''); (sets[k] ||= []).push(f); }
 export function makeSound() {
   let ctx = null, out, room, slow = 1; const raw = {}, buf = {}, loops = {}, last = {}; for (const f of FILES) raw[f] = grab(`sfx/${f}.m4a`, true);
+  // some phones only let sound in on a later touch, or take it away after a trip to another app
+  for (const k of ['click', 'touchend', 'keydown']) addEventListener(k, () => { if (ctx && !S.asleep && ctx.state !== 'running') ctx.resume(); });
   const S = { muted: false, ready: false,
     async start() { if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; } ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); out = ctx.createDynamicsCompressor(); out.threshold.value = -12; out.ratio.value = 5; const master = (S.master = ctx.createGain()); master.gain.value = S.muted ? 0 : 0.95; out.connect(master).connect(ctx.destination);
       room = ctx.createConvolver(); const n = ctx.sampleRate * 0.7, ir = ctx.createBuffer(2, n, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.4) * (i < 260 ? 0.2 : 1); } room.buffer = ir; const wet = ctx.createGain(); wet.gain.value = 0.17; room.connect(wet).connect(out);
       S.ready = true; for (const f of FILES) raw[f].then((b) => ctx.decodeAudioData(b.slice(0))).then((b) => { buf[f] = b; if (S.want[f]) S.loop(f, ...S.want[f]); }).catch(() => { /* silent if missing */ }); },
     want: {}, mute(m) { S.muted = m; if (S.master) S.master.gain.setTargetAtTime(m ? 0 : 0.95, ctx.currentTime, 0.05); },
-    sleep(p) { if (ctx) p ? ctx.suspend() : ctx.resume(); },
+    sleep(p) { S.asleep = p; if (ctx) p ? ctx.suspend() : ctx.resume(); },
     slow(k) { slow = k; for (const l in loops) loops[l].src.playbackRate.setTargetAtTime(k < 1 ? 0.6 : 1, ctx.currentTime, 0.05); },
     listen(p, f) { if (!ctx) return; const L = ctx.listener, t = ctx.currentTime; if (L.positionX) { L.positionX.setTargetAtTime(p.x, t, 0.02); L.positionY.setTargetAtTime(p.y, t, 0.02); L.positionZ.setTargetAtTime(p.z, t, 0.02); L.forwardX.setTargetAtTime(f.x, t, 0.02); L.forwardY.setTargetAtTime(f.y, t, 0.02); L.forwardZ.setTargetAtTime(f.z, t, 0.02); } else { L.setPosition(p.x, p.y, p.z); L.setOrientation(f.x, f.y, f.z, 0, 1, 0); } },
     pan(pos, ref = 1.2) { const p = ctx.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 0.85; if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; } else p.setPosition(pos.x, pos.y, pos.z); return p; },

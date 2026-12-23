@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c0907">
 <title>Blame the Dog</title>
@@ -22,14 +22,22 @@ canvas:active { cursor: grabbing; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid #ffd58a; outline-offset: 3px; }
 [hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* where it was made */
+#made { position: fixed; z-index: 10; left: max(16px, env(safe-area-inset-left)); top: calc(12px + var(--s)); display: flex; align-items: center; gap: 9px; min-height: 44px; padding-right: 6px; font: 500 16px/1.1 var(--form); color: var(--cream); text-decoration: none; text-shadow: 0 1px 4px #000; transition: opacity .4s; }
+#made svg { width: 30px; height: 33px; flex: none; }
+#made b { font-weight: 700; }
+#made:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.playing #made:not(:hover) { opacity: .82; }
+.touch.playing #made { pointer-events: none; }
 
 /* gift tags on string */
 .tag { position: fixed; top: 0; z-index: 5; transform-origin: 50% 0; color: var(--ink); opacity: 0; translate: 0 -130%; transition: translate .9s cubic-bezier(.2, 1.3, .4, 1), opacity .3s; }
 .tag::before { content: ""; position: absolute; left: 50%; top: 0; width: 1.5px; height: 40px; background: #e7d9bd; }
 .tag p { margin-top: 26px; padding: 26px 18px 10px; min-width: 104px; text-align: center; font: 400 38px/.86 var(--hand); letter-spacing: .01em; background: radial-gradient(circle at 50% 14px, #120c08 0 4.5px, #8a6a40 5px 7.5px, transparent 8px), linear-gradient(170deg, #d9b884, var(--kraft) 55%, var(--kraft-d)); clip-path: polygon(24% 0, 76% 0, 100% 22px, 100% 100%, 0 100%, 0 22px); }
-.tag small { display: block; font: 600 12px/1.2 var(--form); letter-spacing: .02em; margin-bottom: 3px; }
+.tag small { display: block; font: 400 25px/1 var(--hand); margin-top: 3px; }
 .tag b { font-weight: 400; font-variant-numeric: tabular-nums; }
-#time { left: max(22px, env(safe-area-inset-left)); rotate: -2deg; }
 #money { right: max(22px, env(safe-area-inset-right)); rotate: 2.5deg; }
 #money.bump { animation: swing .7s; }
 @keyframes swing { 20% { rotate: -5deg; } 50% { rotate: 7deg; } 78% { rotate: 1deg; } }
@@ -37,7 +45,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* upstairs */
 #stairs { position: fixed; z-index: 4; top: calc(12px + var(--s)); left: 50%; width: 232px; margin-left: -116px; text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; }
-.playing #stairs { opacity: 1; }
+.playing #stairs.show { opacity: 1; }
 #stairs::before { content: ""; position: absolute; inset: calc(-14px - var(--s)) -46px -14px; z-index: -1; background: radial-gradient(closest-side, rgba(8, 5, 3, .72), rgba(8, 5, 3, .4) 55%, transparent); }
 #stairs svg { width: 100%; height: 64px; overflow: visible; display: block; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
 #stairs .st { fill: rgba(243, 231, 208, .26); transition: fill .2s; }
@@ -55,7 +63,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 #stairs.on em { opacity: 1; }
 #stairs.soon { animation: shiver .28s infinite; }
 @keyframes shiver { 50% { translate: 1px 1px; } }
-#fish { display: flex; gap: 7px; justify-content: center; margin-top: 4px; }
+#fish { display: flex; gap: 7px; justify-content: center; margin-top: 4px; opacity: 0; transition: opacity .3s; }
+#stairs.lives #fish { opacity: 1; }
 #fish svg { width: 30px; height: 14px; overflow: visible; }
 #fish .flesh { fill: #f0a868; transition: opacity .4s; }
 #fish .bone { stroke: var(--cream); stroke-width: 1.5; fill: none; opacity: 0; transition: opacity .4s; stroke-linecap: round; }
@@ -83,11 +92,9 @@ kbd { font: 700 15px/1 var(--form); background: var(--cream); color: var(--ink);
 #label, #mark { position: fixed; z-index: 3; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .16s; }
 #label.on { opacity: 1; }
 #label b, #label i { display: block; width: max-content; translate: -50% -100%; }
-#label { font: 400 25px/.95 var(--scrawl); }
+#label { font: 400 27px/.95 var(--scrawl); }
 #label > * { position: relative; background: linear-gradient(#dcbd8b, #cda975); color: var(--ink); padding: 3px 10px 3px; font-weight: 400; font-style: normal; }
-#label i { font: 700 14px/1 var(--form); padding: 0 10px 5px; margin-top: -1px; }
-#label b { margin-top: -44px; }
-#label i:last-child { translate: -50% -100%; }
+#label i { font: 700 17px/1 var(--form); padding: 6px 10px; }
 #mark { width: 0; height: 0; }
 #mark::before { content: ""; position: absolute; width: 58px; height: 58px; left: -29px; top: -29px; border-radius: 50%; border: 5px solid #ffe2a6; box-shadow: 0 0 14px rgba(255, 200, 110, .8), inset 0 0 12px rgba(255, 200, 110, .5); }
 #mark.on { opacity: .82; }
@@ -118,12 +125,10 @@ kbd { font: 700 15px/1 var(--form); background: var(--cream); color: var(--ink);
 #where[data-side=right] b { padding: 9px 34px 10px 16px; clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); }
 
 /* tonight's list */
-#list { position: fixed; z-index: 5; left: max(18px, env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: 252px; padding: 12px 16px 12px; background: #f1e6cd; color: #26303f; rotate: -1.6deg; translate: -120% 0; transition: translate .8s cubic-bezier(.2, 1.1, .4, 1) .3s; box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
+#list { position: fixed; z-index: 5; left: max(18px, env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); width: max-content; max-width: 280px; padding: 10px 18px 11px; background: #f1e6cd; color: #26303f; rotate: -1.6deg; translate: calc(-100% - 60px) 0; transition: translate .8s cubic-bezier(.2, 1.1, .4, 1) .3s; box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
 .playing #list { translate: 0 0; }
-#list h2 { font: 400 32px/.9 var(--hand); display: flex; justify-content: space-between; align-items: baseline; }
-#list button { font: 600 14px/1 var(--form); padding: 10px 0 10px 14px; text-decoration: underline; text-underline-offset: 3px; }
-#list ol { list-style: none; padding: 0; font: 400 25px/1.02 var(--scrawl); }
-#list li { padding: 4px 0; border-top: 1px solid rgba(60, 90, 130, .22); }
+#list ol { list-style: none; padding: 0; font: 400 30px/1 var(--scrawl); }
+#list li + li { margin-top: 5px; }
 #list li.done span { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--red); opacity: .6; }
 #list li.just span { animation: strike .5s; }
 @keyframes strike { from { text-decoration-color: transparent; opacity: 1; } }
@@ -145,8 +150,25 @@ kbd { font: 700 15px/1 var(--form); background: var(--cream); color: var(--ink);
 #start #note { font: 500 17px/1.35 var(--form); margin: -.6em 0 1.6em; max-width: 34em; }
 #go:hover:not(:disabled) { scale: 1.04; }
 #go:disabled { cursor: default; }
-#start i { display: block; width: min(300px, 60vw); height: 3px; margin-top: 20px; background: linear-gradient(#ffd58a, #ffd58a) 0 / calc(var(--k, 0) * 100%) 100% no-repeat rgba(255, 255, 255, .14); transition: opacity .6s; }
-#start.ready i { opacity: 0; }
+/* paw prints walk along as things arrive. The next one keeps blinking by itself, even while the page is too busy to answer */
+#walk { display: flex; gap: 10px; margin-top: 22px; height: 30px; transition: opacity .5s; }
+#walk svg { width: 24px; height: 24px; fill: #ffd58a; opacity: .16; rotate: 78deg; translate: 0 -3px; will-change: opacity; transition: opacity .3s; }
+#walk svg:nth-child(even) { translate: 0 5px; rotate: 98deg; }
+#walk .on { opacity: 1; }
+#walk .next { animation: blink .9s ease-in-out infinite alternate !important; }
+#walk .next + .next { animation-delay: .22s !important; } #walk .next + .next + .next { animation-delay: .44s !important; }
+@keyframes blink { from { opacity: .16; } to { opacity: .95; } }
+#start.ready #walk { opacity: 0; }
+.waiting canvas { cursor: pointer; }
+
+/* away from the game */
+#rest { position: fixed; inset: 0; z-index: 15; display: grid; place-content: center; justify-items: center; gap: 14px; width: 100%; background: rgba(8, 5, 3, .5); text-shadow: 0 2px 14px #000; }
+body:not(.paused) #rest { display: none; }
+#rest b { font: 400 clamp(84px, 13vw, 170px)/.75 var(--hand); }
+#rest span { font: 400 clamp(32px, 3.4vw, 46px)/1 var(--scrawl); }
+#keys { position: fixed; z-index: 16; left: 0; right: 0; bottom: 13vh; text-align: center; pointer-events: none; font: 500 18px/2.4 var(--form); }
+#keys kbd:not(:first-child) { margin-left: 18px; } #keys kbd { margin-right: 5px; }
+body:not(.paused) #keys, .touch #keys { display: none; }
 #title { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .3s; }
 #title.on { opacity: 1; }
 #title b { font: 400 clamp(110px, 25vw, 410px)/.7 var(--hand); letter-spacing: -.012em; text-align: center; text-shadow: 0 6px 60px rgba(0, 0, 0, .65); }
@@ -216,10 +238,11 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
 
 @media (max-width: 720px) {
   .tag p { font-size: 31px; min-width: 84px; padding: 24px 12px 8px; }
-  #time { left: 12px; } #money { right: 12px; }
+  #money { right: 12px; } .tag small { font-size: 22px; }
   #stairs { width: 150px; margin-left: -75px; } #stairs svg { height: 50px; } #stairs em { font-size: 21px; }
   #fish svg { width: 24px; }
-  #list { display: none; }
+  #list { left: 12px; bottom: auto; top: calc(60px + var(--s)); max-width: 40vw; padding: 6px 12px 7px; } #list ol { font-size: 24px; } #stairs.show ~ #list { translate: calc(-100% - 60px) 0; transition-delay: 0s; }
+  #made { left: 12px; top: calc(6px + var(--s)); font-size: 14px; gap: 7px; } #made svg { width: 25px; height: 28px; } #made span { max-width: 7em; }
   #say { bottom: calc(290px + env(safe-area-inset-bottom)); }
   .touch.playing #say { bottom: auto; top: calc(186px + env(safe-area-inset-top)); } #stamp { top: 30vh; }
   /* the tag hangs above the cat, and whoever is talking speaks just under it */
@@ -245,8 +268,7 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
 <body>
 <canvas id="c" role="img" aria-label="A dark living room on Christmas Eve, seen from a cat’s height"></canvas>
 
-<div class="tag" id="time"><p><small>Christmas Eve</small><b>3:00</b> am</p></div>
-<div class="tag" id="money"><p><small>Damage</small><b>£0</b></p></div>
+<div class="tag" id="money"><p><span class="vh">Damage so far </span><b>£0</b><small><span id="time">3:00</span> am</small></p></div>
 <div id="stairs" class="sleeping">
   <svg viewBox="0 0 232 64" aria-hidden="true">
     <g class="zz"><text class="z" x="82" y="48">Z</text><text class="z" x="108" y="42">Z</text><text class="z" x="134" y="36">Z</text></g>
@@ -267,32 +289,35 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
 <div id="where" aria-hidden="true"></div>
 <p id="say" aria-live="polite"></p>
 <div id="hint" aria-live="polite"></div>
-<aside id="list"><h2>Tonight <button aria-expanded="false">All</button></h2><ol></ol></aside>
+<aside id="list" aria-label="Something to try"><ol></ol></aside>
 <div id="tools"><button id="skip">Skip</button><button id="pause" aria-pressed="false">Pause</button><button id="mute" aria-pressed="false">Sound on</button></div>
 <div id="pad"><button data-act="jump">Jump</button><button data-act="paw">Paw</button><button data-act="sit">Sit</button><button data-act="meow">Meow</button></div>
 <div id="stick"><i></i></div>
 <div id="title" aria-hidden="true"><b>Blame<br>the dog</b></div>
 <div id="fade"></div>
+<button id="rest"><b>Paused</b><span>Click anywhere to carry on</span></button>
+<p id="keys"><kbd>WASD</kbd> Walk <kbd>Space</kbd> Jump <kbd>E</kbd> Paw, pick up <kbd>M</kbd> Meow <kbd>C</kbd> Sit</p>
+<a id="made" href="https://phcode.dev" target="_blank" rel="noopener"><svg viewBox="50 48 221 241" aria-hidden="true"><path d="M257.583 56.2967C258.298 54.3675 255.688 53.1297 254.102 54.6463L187.606 118.235C186.805 119.001 186.763 120.139 187.51 120.823L219.539 150.151C220.615 151.136 222.596 150.617 223.117 149.213L257.583 56.2967Z" fill="#FAAA47"/><path d="M174.217 195.848C172.782 195.904 171.992 194.09 172.815 192.628L204.185 136.894C204.817 135.771 206.099 135.466 206.92 136.243L262.232 188.619C263.52 189.839 262.631 192.423 260.9 192.49L174.217 195.848Z" fill="#FE8515"/><path d="M185.215 174.749C183.759 175.681 181.831 174.725 181.971 173.14L186.551 121.211C186.697 119.553 188.942 118.764 190.179 119.935L221.049 149.158C221.922 149.984 221.739 151.355 220.666 152.043L185.215 174.749Z" fill="#FE9615"/><path d="M57.785 191.426C55.7284 191.362 55.5663 188.477 57.5689 187.58L141.535 149.966C142.547 149.512 143.616 149.902 143.968 150.852L159.057 191.575C159.563 192.943 158.336 194.582 156.839 194.535L57.785 191.426Z" fill="#FAAA47"/><path d="M218.469 166.826C219.061 165.518 217.68 164.103 216.015 164.314L152.567 172.356C151.289 172.518 150.522 173.591 150.933 174.643L178.59 245.621C179.234 247.274 181.962 247.425 182.677 245.847L218.469 166.826Z" fill="#FE8515"/><path d="M194.78 169.058C196.193 168.061 196.034 165.914 194.513 165.446L144.689 150.11C143.099 149.621 141.522 151.402 142.14 152.989L157.567 192.599C158.003 193.719 159.342 194.067 160.384 193.332L194.78 169.058Z" fill="#FE9615"/><path d="M265.128 280.41C265.76 282.329 263.472 283.867 261.933 282.559L158.724 194.827C158.317 194.481 158.066 193.987 158.025 193.454L152.393 119.368C152.275 117.82 153.89 116.734 155.279 117.427L221.775 150.575C222.253 150.814 222.615 151.233 222.782 151.74L265.128 280.41Z" fill="#FF5500"/></svg><span>Made with <b>Phoenix Code</b></span></a>
 
 <main id="start">
   <h1>Blame<br>the dog</h1>
   <p>Three in the morning, Christmas Eve. You are the cat.</p>
-  <button id="go" disabled>Everyone’s asleep…</button><i></i>
+  <button id="go" disabled>Everyone’s asleep…</button><div id="walk" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg><svg viewBox="0 0 64 64"><ellipse cx="32" cy="42" rx="13" ry="10.5"/><ellipse cx="14" cy="28" rx="5" ry="6.5" transform="rotate(-22 14 28)"/><ellipse cx="25" cy="18" rx="5.2" ry="7"/><ellipse cx="39" cy="18" rx="5.2" ry="7"/><ellipse cx="50" cy="28" rx="5" ry="6.5" transform="rotate(22 50 28)"/></svg></div>
 </main>
 
 <section id="claim" hidden aria-label="Insurance claim">
   <div class="paper"><div class="paws" aria-hidden="true"></div><div class="sheet"></div><div class="foot"><button id="again">Do it again</button><button class="plain" id="share">Tell someone</button><button class="plain" data-credits>Credits</button></div></div>
 </section>
 <dialog id="credits" aria-labelledby="ch"><h2 id="ch">Credits</h2>
-  <p>Made in Phoenix Code. The household, the insurer and every price are invented. No cats were blamed.</p>
+  <p>Made with <a href="https://phcode.dev" target="_blank" rel="noopener">Phoenix Code</a>. The household, the insurer and every price are invented. No cats were blamed.</p>
   <p>Cat and dog: <a href="https://vinish.dev/free-3d-models/" rel="noopener">“Orange Tabby” and “Golden Retriever” by vinish.dev</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. The cat’s head was resculpted and both were given new coats.</p>
   <p>Furniture, ornaments and surfaces: <a href="https://polyhaven.com" rel="noopener">Poly Haven</a>, CC0.</p>
-  <p>Sounds: the Red, Gold and Sunset Editorial libraries (USC School of Cinematic Arts and Craig Smith, CC0), Kerzoven and others on OpenGameArt and Wikimedia Commons (CC0). Rufus’s snore: <a href="https://archive.org/details/aporee_34767_40496" rel="noopener">david m, radio aporee</a>, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, trimmed.</p>
+  <p>Sounds: the Red, Gold and Sunset Editorial libraries (USC School of Cinematic Arts and Craig Smith, CC0), Kerzoven and others on OpenGameArt and Wikimedia Commons (CC0). The dog’s snore: <a href="https://archive.org/details/aporee_34767_40496" rel="noopener">david m, radio aporee</a>, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, trimmed.</p>
   <p>Built with three.js, Rapier, postprocessing and N8AO. Type: Just Another Hand, Reenie Beanie and Archivo Narrow.</p>
   <form method="dialog"><button>Close</button></form></dialog>
 <script>
 // if something never arrives, say so and offer another go, whatever part of the game is missing
-window.oops = (e) => { if (window.ready) return; console.error(e); const gl = /webgl/i.test(e && e.message), p = document.querySelector('#start p'), b = document.getElementById('go'); p.textContent = gl ? 'This browser cannot draw the living room. It needs WebGL 2: try a newer browser, or turn on hardware acceleration.' : 'Something got lost on the way here. Probably the dog.'; b.textContent = 'Try again'; b.disabled = false; b.onclick = () => location.reload(); };
+window.oops = (e) => { if (window.ready) return; console.error(e); const gl = /webgl/i.test(e && e.message), p = document.querySelector('#start p'), b = document.getElementById('go'); document.getElementById('walk').hidden = true; p.textContent = gl ? 'This browser cannot draw the living room. It needs WebGL 2: try a newer browser, or turn on hardware acceleration.' : 'Something got lost on the way here. Probably the dog.'; b.textContent = 'Try again'; b.disabled = false; b.style.pointerEvents = 'auto'; b.onclick = () => location.reload(); };
 </script>
 <script type="module">import('./src/main.js').catch(window.oops);</script>
 </body>
