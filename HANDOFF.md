@@ -10,7 +10,9 @@ One night in one room, played from a cat's height. Everything can be knocked ove
 | --- | --- |
 | `index.html` | The page, every style, the story told while the game loads, captions, tags, the claim form, credits |
 | `src/main.js` | The night itself: score, visits, verdicts, dares, Santa, the frame loop |
-| `src/load.js` | Every download, with several tries each. Sounds wait at the back of the queue |
+| `src/load.js` | Every download, with several tries each, in three groups |
+| `src/waves.js` | Which files may arrive after the start |
+| `src/homes.js` | Where every object comes to rest. Written by `tools/settle.mjs`, never by hand |
 | `src/render.js` | Renderer, quality levels, what is given up when a computer cannot keep up, ambient light |
 | `src/ready.js` | Gets the graphics card ready: compiles every material and rehearses it off screen, a little at a time |
 | `src/view.js` | The camera, keys, mouse and touch |
@@ -25,6 +27,7 @@ One night in one room, played from a cat's height. Everything can be knocked ove
 | `src/kit.js` | Materials, joinery, the walls that give way and the see-through window |
 | `tools/shrink.mjs` | Full-size models and pictures in, small ones out |
 | `tools/stills.mjs` | Photographs the three pictures in the loading story from the game itself |
+| `tools/settle.mjs` | Drops everything in the room into place and writes down where it stops |
 | `tools/build.mjs` | Packs the game into `dist/` |
 
 ## Rules worth keeping
@@ -35,11 +38,14 @@ One night in one room, played from a cat's height. Everything can be knocked ove
 - **Nothing is prepared in the middle of the game.** `src/ready.js` prepares what the title needs first, then the rest while the title is up. A material that appears later has to be handed to it too, or its first appearance freezes the picture on a computer that has never run the game.
 - **Few kinds of material.** Preparing them is most of a first visit, so plain materials go through `alike()` in `kit.js` and differ by numbers and pictures, not by program. Every lamp exists from the start: adding one later changes the program of everything it could light.
 - **The story hides the wait and never adds to it.** It lives in `index.html`, needs only its three small pictures and moves with `transform` and `opacity`, so it stays smooth while the game loads. Once the game is ready the button appears and a click starts it. It plays once per browser, waits if the tab is hidden, and the introduction in the game skips whatever it already told.
+- **Start with what the first scenes need.** Downloads come in three groups: the room, the animals and the furniture the introduction shows; then the rest of the furniture; then the other sounds. The physics engine goes first of all, because nothing can be built without it. A group starts when the one before it is in. Move a model into `LATER` in `src/waves.js` only if the introduction can do without it.
+- **Nothing appears while somebody is looking.** Late furniture is prepared out of sight and shown at the next cut (`props.show`). If somebody skips the introduction before it is in, the game waits with a line about Dad's slippers and the percentage. If it never comes, the screen says so and a click tries again.
+- **Every click counts, even too early.** A click or key during the story moves it on. On the waiting title the cat winks, the line says it was heard and the game starts by itself once it can.
 - **A dead engine asks for a fresh start.** Thirty failed frames in a row show the same screen as a lost graphics context.
 - **Loading must look alive.** The paw prints blink through a CSS animation, which keeps going while the page is busy, and heavy steps are split with `breathe()`.
 - **Few words, no names.** Mum, Dad, the dog and you. Hints are two to four words, name the key and disappear once learned. One dare at a time.
 - **Off screen is not invisible.** A tag at the edge says who is in the room and on which side.
-- **Nothing moves until it is touched.** Every object is set down, settled and put to sleep before the game starts.
+- **Nothing moves until it is touched.** Every object is placed asleep where `src/homes.js` says it rests. After moving, adding or resizing anything in `src/props.js`, run `node tools/settle.mjs` (with the project served on port 8771, or give the address).
 - **Smooth beats pretty.** The game guesses the graphics chip, times real frames while loading, then settles. If it falls behind it gives things up in this order: sharpness, contact shadows, edge smoothing, fur layers, some of the tree's needles and shadow updates, then a steady 30 frames a second.
 - **About half the graphics chip at most**, so laptops stay cool. Never more than 60 frames a second.
 
