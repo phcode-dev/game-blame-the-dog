@@ -2,7 +2,7 @@
 
 ## The idea
 
-One night in one room, played from a cat's height. Everything can be knocked over and has a price. Noise wakes somebody; they come down with a torch and decide who did it from what they see. The night ends at six with an insurance claim, or in the snow after three strikes.
+One night in one room, played from a cat's height. Everything can be knocked over and has a price. Noise wakes Mum or Dad; they come down with a torch and decide who did it from what they see. The night ends at six with an insurance claim, or in the snow after three strikes.
 
 ## Where things are
 
@@ -18,15 +18,21 @@ One night in one room, played from a cat's height. Everything can be knocked ove
 | `src/room.js`, `src/tree.js` | The room, the fire, the tree |
 | `src/cat.js`, `src/dog.js`, `src/people.js` | How each of them moves and behaves |
 | `src/fur.js`, `src/eyes.js`, `src/animals.js` | Coats, eyes, loading the animals |
+| `src/phoenix.js` | The amber mark on top of the tree, the bird of sparks in the fire, Dad's laptop |
 | `src/mess.js` | Stains, paw prints, dust, baubles, garland, the robot vacuum |
 | `src/sound.js` | Recordings placed in the room |
-| `src/kit.js` | Materials, joinery, and the see-through window |
+| `src/kit.js` | Materials, joinery, the walls that give way and the see-through window |
 | `tools/shrink.mjs` | Full-size models and pictures in, small ones out |
 | `tools/build.mjs` | Packs the game into `dist/` |
 
 ## Rules worth keeping
 
-- **The camera belongs to the player.** While somebody is in the room it never turns, cuts or closes in by itself. Anything between the lens and the cat turns see-through (`seeThrough` in `kit.js`); only walls, the floor and the fireplace stop the lens. Sofas, chairs and cushions hold it on the near side while that leaves at least 95 cm.
+- **The camera belongs to the player.** While somebody is in the room it never turns, cuts or closes in by itself. Nothing pushes the lens either.
+- **The room is a doll's house.** When the lens goes through a wall or the chimney breast, that wall is left out of the picture (`openHouse` in `kit.js`, `walls` in `view.js`) and whatever hangs on it goes too. Furniture and the tree turn see-through when they hide the cat (`seeThrough`).
+- **Leaving pauses, coming back carries on.** Changing tab or window rests the game and its sound; only a pause made by hand stays. A lost graphics context asks for a click to start again.
+- **Nothing is prepared in the middle of the game.** `warm` in `render.js` draws every material and every kind of shadow once while loading. A new material that appears later has to be added there, or its first appearance freezes the picture on a computer that has never run the game.
+- **Loading must look alive.** The paw prints blink through a CSS animation, which keeps going while the page is busy, and heavy steps are split with `breathe()`.
+- **Few words, no names.** Mum, Dad, the dog and you. Hints are two to four words, name the key and disappear once learned. One dare at a time.
 - **Off screen is not invisible.** A tag at the edge says who is in the room and on which side.
 - **Nothing moves until it is touched.** Every object is set down, settled and put to sleep before the game starts.
 - **Smooth beats pretty.** The game guesses the graphics chip, times real frames while loading, then settles. If it falls behind it gives things up in this order: sharpness, contact shadows, edge smoothing, fur layers, some of the tree's needles and shadow updates, then a steady 30 frames a second.
@@ -44,10 +50,10 @@ Cat and dog are CC BY 4.0 and must stay credited. Everything else is CC0. The cr
 
 ## Invented
 
-The household, the insurer, every price and every line of dialogue.
+The household, the insurer, Dad's website, every price and every line of dialogue. The laptop's screen is drawn for the game; it is not a picture of the real editor. The Phoenix mark in the corner is the official one.
 
 ## Not done yet
 
 - Not tried on a real phone or on a weak Windows laptop, only simulated.
-- No accessibility audit of the whole game.
+- Only the start screen has had an automatic accessibility check. The game itself cannot be played without seeing it.
 - The night always starts with the same water glass.

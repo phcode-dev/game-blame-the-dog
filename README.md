@@ -1,6 +1,6 @@
 # Blame the Dog
 
-Three in the morning, Christmas Eve. You are the cat. Push things off shelves, look innocent, let Rufus take the blame.
+Three in the morning, Christmas Eve. You are the cat. Push things off shelves, look innocent, let the dog take the blame.
 
 A small 3D game for the browser: vanilla JavaScript modules, three.js, Rapier for the physics. No framework, and no build step while you work on it.
 
@@ -21,6 +21,6 @@ Serve this folder with anything and open `index.html`:
 
 ## Controls
 
-Arrow keys or WASD to walk, Space to jump, E to paw, M to meow, C to sit, drag to look. On a phone: left thumb walks, right thumb looks, buttons do the rest.
+Arrow keys or WASD to walk, Space to jump, E to paw things and pick them up, M to meow, C to sit, drag to look. On a phone: left thumb walks, right thumb looks, buttons do the rest.
 
 More about how it is put together in [HANDOFF.md](HANDOFF.md).
