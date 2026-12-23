@@ -90,6 +90,8 @@ export function makeCat(G) {
     const root = A.root; q.setFromAxisAngle(UP, C.yaw); root.quaternion.copy(q).multiply(about(axis(1, 0, 0), C.pitch)); const climb = smooth(-C.pitch, 0.6, 1.1); root.position.copy(C.pos).addScaledVector(C.dir(), Math.min(lunge, lunge + C.fit) + Math.max(0, C.fit) - 0.02 * climb); root.position.y += -0.022 * C.crouch + 0.14 * climb; root.updateMatrixWorld(true);
     pose(dt);
   };
+  // moved by somebody else: only the walking and the looking about
+  C.puppet = (dt, clip, rate = 1) => { A.play(clip, 0.2, rate); if (A.acts[clip]) A.acts[clip].timeScale = rate; A.mixer.update(dt); C.clip = clip; C.sitting = clip === 'Sit'; C.pitch = C.crouch = 0; C.target = C.mark = null; A.root.visible = true; A.root.quaternion.setFromAxisAngle(UP, C.yaw); A.root.position.copy(C.pos); A.root.updateMatrixWorld(true); pose(dt); };
   const rt = V();
   function pose(dt) {
     const f = C.dir().clone(), r = rt.set(f.z, 0, -f.x), t = W.time; // r: the cat's left (+x of its own space)

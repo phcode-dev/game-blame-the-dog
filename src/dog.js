@@ -20,6 +20,8 @@ export function makeDog(G) {
   D.lure = (pos, trick, k = 1) => { if (D.state === 'guilty' || D.state === 'drag') return false; if (D.last === trick && W.time - D.lastT < 40) { if (D.state === 'sleep') { D.state = 'huh'; D.t = 0; } G.on('bored', { trick }); return false; } if (D.state !== 'come' || trick !== D.trick) { D.trick = trick; D.state = 'wake'; D.t = 0; } D.aimAt = pos.clone(); D.k = k; return true; };
   D.flee = (x, z) => { if (D.state !== 'sleep' && D.state !== 'huh') return; D.trick = 'bang'; D.state = 'come'; D.t = 0; D.aimAt = V(BED[0], 0.4, BED[1]); D.wake = 1; goTo(x, z, 0.1); sound.play('whine', { at: D.pos, gain: 0.7, rate: 1.3 }); };
   D.blame = () => { D.state = 'guilty'; D.t = 0; D.last = D.trick; D.lastT = W.time; D.path = []; };
+  // wide awake and lying where he is. Afterwards he goes back to sleep, or back to bed
+  D.talk = (on) => { D.t = 0; D.saying = 0; if (on) { D.state = 'talk'; D.path = []; } else if (Math.hypot(D.pos.x - BED[0], D.pos.z - BED[1]) < 0.3) D.state = 'huh'; else D.home(); };
   D.home = () => { D.state = 'home'; goTo(BED[0], BED[1] + 0.1, 0.12); };
   D.near = (p) => Math.hypot(p.x - D.pos.x, p.z - D.pos.z);
   D.update = (dt, cat) => {
@@ -31,6 +33,7 @@ export function makeDog(G) {
       case 'come': { const done = walk(D.trick === 'bang' ? 2.4 : D.trick === 'meow' ? 1.15 : 1.4); look = D.aimAt; if (done || D.t > 12) { D.state = 'stay'; D.t = 0; G.on('dogthere', { trick: D.trick }); } break; }
       case 'stay': lie = D.t > 1.4 ? 1 : 0; look = cat.pos; if (D.t > (D.trick === 'meow' ? 20 : 30) && !G.busy()) D.home(); break;
       case 'guilty': lie = 1; guilt = 1; look = G.snap && D.t < 2.6 ? G.snap : G.H?.P?.pos ? V(G.H.P.pos.x, 0.9, G.H.P.pos.z) : null; if (D.t > 7 && !G.busy()) D.home(); break;
+      case 'talk': lie = 1; look = V(cat.pos.x, cat.pos.y + 0.12, cat.pos.z); break;
       case 'home': if (walk(0.75)) { D.state = 'settle'; D.t = 0; } break;
       case 'settle': D.yaw = dampAngle(D.yaw, -0.75, 4, dt); lie = D.t > 0.6 ? 1 : 0; D.pos.x = damp(D.pos.x, BED[0] + 0.02, 4, dt); D.pos.z = damp(D.pos.z, BED[1], 4, dt); if (D.t > 2.4) D.state = 'sleep'; break;
     }
@@ -39,6 +42,7 @@ export function makeDog(G) {
     const L = smooth(D.lie, 0, 1); blend(B, sleep, L * (1 - D.wake)); blend(B, lying, L * D.wake); root.position.set(D.pos.x, D.pos.y - drop * L, D.pos.z); root.quaternion.setFromAxisAngle(UP, D.yaw); root.updateMatrixWorld(true);
     const left = V(Math.cos(D.yaw), 0, -Math.sin(D.yaw)), t = W.time, br = Math.sin(t * (D.wake < 0.5 ? 1.5 : 2.4)); turn(B.Chest, about(left, br * 0.012)); if (D.guilt > 0.01) { turn(B.Neck1, about(left, 0.3 * D.guilt)); turn(B.Neck2, about(left, 0.12 * D.guilt)); turn(B.Head, about(left, -0.3 * D.guilt)); turn(B.Head, about(V(Math.sin(D.yaw), 0, Math.cos(D.yaw)), (0.22 + Math.sin(t * 0.8) * 0.05) * D.guilt)); }
     if (look && D.wake > 0.2) { const h = V().setFromMatrixPosition(B.Head.matrixWorld), y = clamp(wrap(Math.atan2(look.x - h.x, look.z - h.z) - D.yaw), -1.1, 1.1), p = clamp(Math.atan2(look.y + 0.1 - h.y, Math.hypot(look.x - h.x, look.z - h.z)), -0.6, 0.6); D.hx = damp(D.hx || 0, y, 5, dt); D.hy = damp(D.hy || 0, p, 5, dt); } else { D.hx = damp(D.hx || 0, 0, 4, dt); D.hy = damp(D.hy || 0, 0, 4, dt); } for (const [n, k] of [['Neck1', 0.3], ['Neck2', 0.3], ['Head', 0.4]]) { turn(B[n], about(UP, D.hx * k)); turn(B[n], about(left, -D.hy * k)); }
+    if (D.saying > 0 || D.jaw > 0.01) { D.saying = Math.max(0, (D.saying || 0) - dt); D.jaw = damp(D.jaw || 0, D.saying > 0 ? 0.35 + 0.65 * Math.abs(Math.sin(t * 9.5) * Math.sin(t * 5.3 + 1)) : 0, 16, dt); turn(B.Jaw, about(left, 0.34 * D.jaw)); }
     const wag = D.guilt > 0.3 ? 0 : D.state === 'come' || D.state === 'stay' || D.state === 'wake' ? 0.5 : 0; D.wag = damp(D.wag || 0, wag, 5, dt); for (const [n, k] of [['Tail1', 0.5], ['Tail2', 0.5], ['Tail3', 0.6]]) { turn(B[n], about(UP, Math.sin(t * 13) * D.wag * k)); if (D.lie < 0.5) turn(B[n], about(left, 0.35 * (1 - D.lie * 2))); } for (const [n, s] of [['Ear_L', 1], ['Ear_R', -1]]) turn(B[n], about(V(Math.sin(D.yaw), 0, Math.cos(D.yaw)), s * 0.35 * D.guilt)); if (eye) eye.color.copy(lid).lerp(open, smooth(D.wake, 0.4, 0.7));
     const y = lerp(0.42, 0.14, L), rot = about(UP, D.yaw).multiply(about(axis(1, 0, 0), Math.PI / 2)); body.setNextKinematicTranslation({ x: D.pos.x, y: y + D.pos.y, z: D.pos.z }); body.setNextKinematicRotation(rot);
     if (D.wake < 0.4) { D.zz -= dt; if (D.zz < 0) { D.zz = 5.2; sound.play('snore', { at: D.pos, gain: 0.5 }); } }
