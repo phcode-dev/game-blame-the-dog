@@ -1,0 +1,47 @@
+// Rufus. Asleep by the fire, very fond of the cat, and always in the wrong place.
+import * as THREE from 'three'; import { RAPIER, GROUPS } from './world.js'; import { pbr } from './kit.js';
+import { aim, ik, turn, axis, about, clamp, lerp, damp, dampAngle, smooth, wrap, snapshot, blend, strideSpeed } from './rig.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V(0, 1, 0); export const BED = [1.04, -1.62];
+
+export function makeBed(scene) { const g = new THREE.Group(), rim = pbr('wool_boucle', 0.3, { normal: 1.6, col: false, color: '#6d5c48' }), pad = pbr('terry_cloth', 0.22, { normal: 1.6, col: false, color: '#8c7a62' }), t = new THREE.TorusGeometry(0.36, 0.075, 18, 56, Math.PI * 1.74).rotateX(Math.PI / 2).rotateY(Math.PI * 0.62), p = t.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * 0.95 + 0.055 + Math.sin(Math.atan2(p.getZ(i), p.getX(i)) * 9) * 0.004); t.computeVertexNormals(); const c = new THREE.SphereGeometry(0.36, 40, 14).scale(1, 0.13, 1).translate(0, 0.03, 0); for (const [geo, m] of [[t, rim], [c, pad]]) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.2, uv.getY(i) * 0.5); const k = new THREE.Mesh(geo, m); k.castShadow = k.receiveShadow = true; g.add(k); } g.position.set(BED[0], 0, BED[1]); scene.add(g); return g; }
+
+export function makeDog(G) {
+  const { A, W, sound } = G, B = A.bones, root = A.root, D = { pos: V(BED[0] + 0.02, 0.05, BED[1]), yaw: -0.75, state: 'sleep', t: 0, path: [], speed: 0, lie: 1, wake: 0, guilt: 0, head: 0, root, tricks: {}, zz: 0, why: null }; const REF = { Walk: strideSpeed(A, 'Walk'), Trot: strideSpeed(A, 'Trot') };
+  // two still poses solved once from the rig itself: asleep, and lying up
+  const make = (asleep) => { root.position.set(0, 0, 0); root.quaternion.identity(); A.mixer.stopAllAction(); A.acts.Idle.reset().play(); A.mixer.setTime(0.1); const drop = 0.288; root.position.y = -drop; root.updateMatrixWorld(true); const f = V(0, 0, 1), at = (n) => V().setFromMatrixPosition(B[n].matrixWorld), L = axis(1, 0, 0);
+    turn(B.Hips, about(L, -0.05)); if (asleep) { turn(B.Spine, about(UP, 0.2)); turn(B.Chest, about(UP, 0.22)); turn(B.Neck1, about(UP, 0.4)); turn(B.Neck2, about(UP, 0.32)); turn(B.Neck1, about(L, 0.62)); turn(B.Neck2, about(L, 0.42)); turn(B.Head, about(L, -0.55)); turn(B.Head, about(UP, 0.2)); turn(B.Head, about(V(0, 0, 1), 0.1)); } else { turn(B.Neck1, about(L, -0.08)); }
+    for (const s of ['L', 'R']) { const k = s === 'L' ? 1 : -1, a = at('Front_Upper_' + s), h = at('Hind_Upper_' + s); ik(B['Front_Upper_' + s], B['Front_Lower_' + s], B['Front_Pastern_' + s], V(a.x * 0.6 + k * 0.05 + (asleep && k < 0 ? 0.03 : 0), 0.042, a.z + 0.1), V(k * 0.25, -0.1, -1)); aim(B['Front_Pastern_' + s], B['Front_Paw_' + s], V(0, -0.16, 1)); ik(B['Hind_Upper_' + s], B['Hind_Lower_' + s], B['Hind_Pastern_' + s], V(k * 0.17, 0.05, h.z - 0.03), V(k * 0.55, 0.25, 1)); aim(B['Hind_Pastern_' + s], B['Hind_Paw_' + s], V(k * 0.25, -0.12, 1)); }
+    ['Tail1', 'Tail2', 'Tail3', 'Tail4', 'Tail5'].forEach((n, i) => { const w = at(n); aim(B[n], B['Tail' + (i + 2)] || B[n].children[0] || B[n], V(asleep ? -0.35 - i * 0.22 : 0.1, i < 2 ? -0.5 : clamp(0.03 - w.y, -0.3, 0), -1 + i * (asleep ? 0.3 : 0))); }); const p = snapshot(B); p.drop = drop; return p; };
+  B.Tail6 ||= null; const tail = B.Tail5.children[0]; if (!tail) { const e = new THREE.Object3D(); e.position.set(0, 0, -0.07); B.Tail5.add(e); } delete B.Tail6; const sleep = make(true), lying = make(false), drop = sleep.drop; delete sleep.drop; delete lying.drop; for (const s of [sleep, lying]) for (const k of ['Root']) delete s[k]; A.mixer.stopAllAction(); A.play('Idle');
+  const body = W.w.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(D.pos.x, 0.2, D.pos.z)), col = W.w.createCollider(RAPIER.ColliderDesc.capsule(0.22, 0.12).setCollisionGroups(GROUPS.cast), body); D.col = col;
+  let eye = null; root.traverse((o) => { if (o.isMesh && /Eye_Dark/.test(o.material.name)) { eye = o.material = o.material.clone(); } }); const open = eye?.color.clone(), lid = new THREE.Color('#6d4522');
+  const goTo = (x, z, stop = 0.5) => { const P = G.plan.path(D.pos.x, D.pos.z, x, z); D.path = P; D.stop = stop; D.goal = [x, z]; };
+  // the same trick does not work twice in a row
+  D.lure = (pos, trick, k = 1) => { if (D.state === 'guilty' || D.state === 'drag') return false; if (D.last === trick && W.time - D.lastT < 40) { if (D.state === 'sleep') { D.state = 'huh'; D.t = 0; } G.on('bored', { trick }); return false; } if (D.state !== 'come' || trick !== D.trick) { D.trick = trick; D.state = 'wake'; D.t = 0; } D.aimAt = pos.clone(); D.k = k; return true; };
+  D.flee = (x, z) => { if (D.state !== 'sleep' && D.state !== 'huh') return; D.trick = 'bang'; D.state = 'come'; D.t = 0; D.aimAt = V(BED[0], 0.4, BED[1]); D.wake = 1; goTo(x, z, 0.1); sound.play('whine', { at: D.pos, gain: 0.7, rate: 1.3 }); };
+  D.blame = () => { D.state = 'guilty'; D.t = 0; D.last = D.trick; D.lastT = W.time; D.path = []; };
+  D.home = () => { D.state = 'home'; goTo(BED[0], BED[1] + 0.1, 0.12); };
+  D.near = (p) => Math.hypot(p.x - D.pos.x, p.z - D.pos.z);
+  D.update = (dt, cat) => {
+    D.t += dt; let clip = 'Idle', rate = 1, lie = 0, sp = 0, wake = 1, guilt = 0, look = null; const walk = (v) => { if (!D.path.length) return true; const [x, z] = D.path[0], dx = x - D.pos.x, dz = z - D.pos.z, d = Math.hypot(dx, dz), end = D.path.length === 1; if (d < (end ? D.stop : 0.1)) { D.path.shift(); return !D.path.length; } const a = wrap(Math.atan2(dx, dz) - D.yaw); D.yaw = dampAngle(D.yaw, Math.atan2(dx, dz), 5, dt); sp = v * Math.max(0.1, Math.cos(a)); return false; };
+    switch (D.state) {
+      case 'sleep': lie = 1; wake = 0; break;
+      case 'huh': lie = 1; if (D.t > 2) D.state = 'sleep'; look = cat.pos; break;
+      case 'wake': lie = D.t > 0.45 ? 0 : 1; look = D.aimAt; if (D.t > 0.95) { D.state = 'come'; D.t = 0; goTo(D.aimAt.x, D.aimAt.z, 0.34); } break;
+      case 'come': { const done = walk(D.trick === 'bang' ? 2.4 : D.trick === 'meow' ? 1.15 : 1.4); look = D.aimAt; if (done || D.t > 12) { D.state = 'stay'; D.t = 0; G.on('dogthere', { trick: D.trick }); } break; }
+      case 'stay': lie = D.t > 1.4 ? 1 : 0; look = cat.pos; if (D.t > (D.trick === 'meow' ? 20 : 30) && !G.busy()) D.home(); break;
+      case 'guilty': lie = 1; guilt = 1; look = G.snap && D.t < 2.6 ? G.snap : G.H?.P?.pos ? V(G.H.P.pos.x, 0.9, G.H.P.pos.z) : null; if (D.t > 7 && !G.busy()) D.home(); break;
+      case 'home': if (walk(0.75)) { D.state = 'settle'; D.t = 0; } break;
+      case 'settle': D.yaw = dampAngle(D.yaw, -0.75, 4, dt); lie = D.t > 0.6 ? 1 : 0; D.pos.x = damp(D.pos.x, BED[0] + 0.02, 4, dt); D.pos.z = damp(D.pos.z, BED[1], 4, dt); if (D.t > 2.4) D.state = 'sleep'; break;
+    }
+    D.speed = damp(D.speed, sp, 6, dt); D.pos.x += Math.sin(D.yaw) * D.speed * dt; D.pos.z += Math.cos(D.yaw) * D.speed * dt; D.pos.y = damp(D.pos.y, Math.hypot(D.pos.x - BED[0], D.pos.z - BED[1]) < 0.34 ? 0.045 : 0, 8, dt);
+    D.lie = damp(D.lie, lie, 4.5, dt); D.wake = damp(D.wake, wake, 5, dt); D.guilt = damp(D.guilt, guilt, 5, dt); if (D.speed > 0.9) { clip = 'Trot'; rate = D.speed / REF.Trot; } else if (D.speed > 0.08) { clip = 'Walk'; rate = D.speed / REF.Walk; } A.play(clip, 0.25, rate); if (A.acts[clip]) A.acts[clip].timeScale = rate; A.mixer.update(dt);
+    const L = smooth(D.lie, 0, 1); blend(B, sleep, L * (1 - D.wake)); blend(B, lying, L * D.wake); root.position.set(D.pos.x, D.pos.y - drop * L, D.pos.z); root.quaternion.setFromAxisAngle(UP, D.yaw); root.updateMatrixWorld(true);
+    const left = V(Math.cos(D.yaw), 0, -Math.sin(D.yaw)), t = W.time, br = Math.sin(t * (D.wake < 0.5 ? 1.5 : 2.4)); turn(B.Chest, about(left, br * 0.012)); if (D.guilt > 0.01) { turn(B.Neck1, about(left, 0.3 * D.guilt)); turn(B.Neck2, about(left, 0.12 * D.guilt)); turn(B.Head, about(left, -0.3 * D.guilt)); turn(B.Head, about(V(Math.sin(D.yaw), 0, Math.cos(D.yaw)), (0.22 + Math.sin(t * 0.8) * 0.05) * D.guilt)); }
+    if (look && D.wake > 0.2) { const h = V().setFromMatrixPosition(B.Head.matrixWorld), y = clamp(wrap(Math.atan2(look.x - h.x, look.z - h.z) - D.yaw), -1.1, 1.1), p = clamp(Math.atan2(look.y + 0.1 - h.y, Math.hypot(look.x - h.x, look.z - h.z)), -0.6, 0.6); D.hx = damp(D.hx || 0, y, 5, dt); D.hy = damp(D.hy || 0, p, 5, dt); } else { D.hx = damp(D.hx || 0, 0, 4, dt); D.hy = damp(D.hy || 0, 0, 4, dt); } for (const [n, k] of [['Neck1', 0.3], ['Neck2', 0.3], ['Head', 0.4]]) { turn(B[n], about(UP, D.hx * k)); turn(B[n], about(left, -D.hy * k)); }
+    const wag = D.guilt > 0.3 ? 0 : D.state === 'come' || D.state === 'stay' || D.state === 'wake' ? 0.5 : 0; D.wag = damp(D.wag || 0, wag, 5, dt); for (const [n, k] of [['Tail1', 0.5], ['Tail2', 0.5], ['Tail3', 0.6]]) { turn(B[n], about(UP, Math.sin(t * 13) * D.wag * k)); if (D.lie < 0.5) turn(B[n], about(left, 0.35 * (1 - D.lie * 2))); } for (const [n, s] of [['Ear_L', 1], ['Ear_R', -1]]) turn(B[n], about(V(Math.sin(D.yaw), 0, Math.cos(D.yaw)), s * 0.35 * D.guilt)); if (eye) eye.color.copy(lid).lerp(open, smooth(D.wake, 0.4, 0.7));
+    const y = lerp(0.42, 0.14, L), rot = about(UP, D.yaw).multiply(about(axis(1, 0, 0), Math.PI / 2)); body.setNextKinematicTranslation({ x: D.pos.x, y: y + D.pos.y, z: D.pos.z }); body.setNextKinematicRotation(rot);
+    if (D.wake < 0.4) { D.zz -= dt; if (D.zz < 0) { D.zz = 5.2; sound.play('snore', { at: D.pos, gain: 0.5 }); } }
+  };
+  root.position.copy(D.pos); return D;
+}
