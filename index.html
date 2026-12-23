@@ -189,6 +189,8 @@ kbd { font: 700 15px/1 var(--form); background: var(--cream); color: var(--ink);
 #go:hover:not(:disabled) { scale: 1.04; }
 #go:disabled { cursor: default; }
 /* paw prints walk along as things arrive. The next one keeps blinking by itself, even while the page is too busy to answer */
+#pct { position: fixed; z-index: 30; right: calc(26px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); margin: 0; font: 400 36px/1 var(--hand); color: var(--cream); opacity: .85; text-shadow: 0 1px 8px #000; pointer-events: none; transition: opacity .4s; }
+.waiting #pct, .begun #pct { opacity: 0; } .begun #pct.on { opacity: .85; bottom: calc(62px + env(safe-area-inset-bottom)); }
 #walk { display: flex; gap: 10px; margin-top: 22px; height: 30px; transition: opacity .5s; }
 #walk svg { width: 24px; height: 24px; fill: #ffd58a; opacity: .16; rotate: 78deg; translate: 0 -3px; will-change: opacity; transition: opacity .3s; }
 #walk svg:nth-child(even) { translate: 0 5px; rotate: 98deg; }
@@ -337,6 +339,7 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
 <p id="keys"><kbd>WASD</kbd> Walk <kbd>Space</kbd> Jump <kbd>E</kbd> Paw, pick up <kbd>M</kbd> Meow <kbd>C</kbd> Sit</p>
 <a id="made" href="https://phcode.dev" target="_blank" rel="noopener"><svg viewBox="50 48 221 241" aria-hidden="true"><path d="M257.583 56.2967C258.298 54.3675 255.688 53.1297 254.102 54.6463L187.606 118.235C186.805 119.001 186.763 120.139 187.51 120.823L219.539 150.151C220.615 151.136 222.596 150.617 223.117 149.213L257.583 56.2967Z" fill="#FAAA47"/><path d="M174.217 195.848C172.782 195.904 171.992 194.09 172.815 192.628L204.185 136.894C204.817 135.771 206.099 135.466 206.92 136.243L262.232 188.619C263.52 189.839 262.631 192.423 260.9 192.49L174.217 195.848Z" fill="#FE8515"/><path d="M185.215 174.749C183.759 175.681 181.831 174.725 181.971 173.14L186.551 121.211C186.697 119.553 188.942 118.764 190.179 119.935L221.049 149.158C221.922 149.984 221.739 151.355 220.666 152.043L185.215 174.749Z" fill="#FE9615"/><path d="M57.785 191.426C55.7284 191.362 55.5663 188.477 57.5689 187.58L141.535 149.966C142.547 149.512 143.616 149.902 143.968 150.852L159.057 191.575C159.563 192.943 158.336 194.582 156.839 194.535L57.785 191.426Z" fill="#FAAA47"/><path d="M218.469 166.826C219.061 165.518 217.68 164.103 216.015 164.314L152.567 172.356C151.289 172.518 150.522 173.591 150.933 174.643L178.59 245.621C179.234 247.274 181.962 247.425 182.677 245.847L218.469 166.826Z" fill="#FE8515"/><path d="M194.78 169.058C196.193 168.061 196.034 165.914 194.513 165.446L144.689 150.11C143.099 149.621 141.522 151.402 142.14 152.989L157.567 192.599C158.003 193.719 159.342 194.067 160.384 193.332L194.78 169.058Z" fill="#FE9615"/><path d="M265.128 280.41C265.76 282.329 263.472 283.867 261.933 282.559L158.724 194.827C158.317 194.481 158.066 193.987 158.025 193.454L152.393 119.368C152.275 117.82 153.89 116.734 155.279 117.427L221.775 150.575C222.253 150.814 222.615 151.233 222.782 151.74L265.128 280.41Z" fill="#FF5500"/></svg><span>Made with <b>Phoenix Code</b></span></a>
 
+<p id="pct" aria-hidden="true">0%</p>
 <main id="start">
   <div id="tale" aria-hidden="true">
     <div class="shot" id="mantel"><div class="move"><img data-src="assets/story/mantel.avif" alt=""><i class="fire"></i></div></div>
@@ -392,7 +395,7 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
   <form method="dialog"><button>Close</button></form></dialog>
 <script>
 // if something never arrives, say so and offer another go, whatever part of the game is missing
-window.oops = (e) => { if (window.ready) return; console.error(e); const gl = /webgl/i.test(e && e.message), p = document.getElementById('sub'), b = document.getElementById('go'), s = document.getElementById('start'); window.story?.stop(); s.classList.remove('telling'); s.classList.add('can'); document.getElementById('tale')?.remove(); document.getElementById('walk').hidden = true; p.textContent = gl ? 'This browser cannot draw the living room. It needs WebGL 2: try a newer browser, or turn on hardware acceleration.' : 'Something got lost on the way here. Probably the dog.'; b.textContent = 'Try again'; b.disabled = false; b.style.pointerEvents = 'auto'; b.onclick = () => location.reload(); };
+window.oops = (e) => { if (window.ready) return; console.error(e); const gl = /webgl/i.test(e && e.message), p = document.getElementById('sub'), b = document.getElementById('go'), s = document.getElementById('start'); window.story?.stop(); s.classList.remove('telling'); s.classList.add('can'); document.getElementById('tale')?.remove(); document.getElementById('walk').hidden = document.getElementById('pct').hidden = true; p.textContent = gl ? 'This browser cannot draw the living room. It needs WebGL 2: try a newer browser, or turn on hardware acceleration.' : 'Something got lost on the way here. Probably the dog.'; b.textContent = 'Try again'; b.disabled = false; b.style.pointerEvents = 'auto'; b.onclick = () => location.reload(); };
 </script>
 <script type="module">import('./src/main.js').catch(window.oops);</script>
 </body>
