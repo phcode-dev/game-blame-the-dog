@@ -182,7 +182,7 @@ kbd { font: 700 15px/1 var(--form); background: var(--cream); color: var(--ink);
 #start.landed h1 { animation: slam .5s cubic-bezier(.2, 1.4, .4, 1); transform-origin: 0 100%; }
 #start.ready #tale { opacity: 0; }
 #start.gone { opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
-#start h1 { font: 400 clamp(92px, 17vw, 262px)/.7 var(--hand); letter-spacing: -.012em; text-wrap: balance; margin-left: -.03em; }
+#start h1 { font: 400 min(clamp(92px, 17vw, 262px), 28vh, (100vh - 430px) / 1.4)/.7 var(--hand); /* never up into the badge on a short window */ letter-spacing: -.012em; text-wrap: balance; margin-left: -.03em; }
 #start p { font: 400 clamp(30px, 2.9vw, 44px)/1 var(--scrawl); margin: 1.7em 0 .8em; max-width: 24em; }
 #go { pointer-events: auto; font: 400 clamp(36px, 3.1vw, 48px)/.8 var(--hand); color: var(--ink); padding: 17px 30px 14px 48px; background: radial-gradient(circle at 24px 50%, #120c08 0 5px, #8a6a40 5.5px 8.5px, transparent 9px), linear-gradient(170deg, #dfc190, var(--kraft)); clip-path: polygon(18px 0, 100% 0, 100% 100%, 18px 100%, 0 74%, 0 26%); transition: scale .15s; }
 #start #note { font: 500 17px/1.35 var(--form); margin: -.6em 0 1.6em; max-width: 34em; }
