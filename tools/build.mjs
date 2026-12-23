@@ -1,0 +1,21 @@
+// node tools/build.mjs   Packs the game into dist/: one script, one page, and every asset squeezed under a name that changes
+// when its contents do, so browsers can keep it for good. Needs esbuild (set MODULES to a folder that has it in node_modules).
+import { createRequire } from 'module'; import { createHash } from 'crypto'; import { gzipSync } from 'zlib'; import { fileURLToPath } from 'url'; import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs'; import { join } from 'path';
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), OUT = join(ROOT, 'dist'), { build } = createRequire(join(process.env.MODULES || ROOT, 'x.js'))('esbuild'), sha = (b) => createHash('sha256').update(b).digest('hex').slice(0, 10), kb = (n) => (n / 1024).toFixed(0) + ' KB';
+rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT);
+
+// the physics engine arrives with its program pasted in as text, a third bigger than it needs to be: lift it out into a file
+const rapier = readFileSync(join(ROOT, 'vendor/rapier/rapier.mjs'), 'utf8'), hit = rapier.match(/[\w$]+\.toByteArray\("([A-Za-z0-9+/=]{100000,})"\)\.buffer/); if (!hit) throw new Error('physics engine: nothing to lift out'); const wasm = Buffer.from(hit[1], 'base64');
+
+const files = new Map([['rapier.wasm', wasm]]); for (const f of ['cat.glb', 'dog.glb']) files.set(f, readFileSync(join(ROOT, 'assets', f))); for (const d of ['props', 'tex', 'sfx']) for (const f of readdirSync(join(ROOT, 'assets', d)).filter((f) => !f.startsWith('.'))) files.set(`${d}/${f}`, readFileSync(join(ROOT, 'assets', d, f)));
+const all = createHash('sha256'); for (const [k, v] of [...files].sort()) all.update(k).update(v); const DIR = 'a-' + all.digest('hex').slice(0, 8); let first = 0, later = 0;
+for (const [k, v] of files) { const zip = /\.(glb|wasm)$/.test(k), b = zip ? gzipSync(v, { level: 9 }) : v, to = join(OUT, DIR, k + (zip ? '.gz' : '')); mkdirSync(join(to, '..'), { recursive: true }); writeFileSync(to, b); if (k.startsWith('sfx')) later += b.length; else first += b.length; }
+
+const lift = { name: 'lift', setup(b) { b.onResolve({ filter: /^(three|three\/addons\/.*|three\/examples\/jsm\/.*|postprocessing|n8ao)$/ }, (a) => ({ path: join(ROOT, 'vendor', a.path === 'three' ? 'three/build/three.module.js' : a.path === 'postprocessing' ? 'postprocessing/index.js' : a.path === 'n8ao' ? 'n8ao/N8AO.js' : 'three/examples/jsm/' + a.path.replace(/^three\/(addons|examples\/jsm)\//, '')) })); b.onLoad({ filter: /rapier\.mjs$/ }, () => ({ contents: rapier.replace(hit[0], '(yield globalThis.__wasm)'), loader: 'js' })); } };
+const js = (await build({ entryPoints: [join(ROOT, 'src/main.js')], bundle: true, format: 'esm', minify: true, target: ['es2022', 'chrome111', 'safari16.4', 'firefox115'], write: false, legalComments: 'none', define: { __PACKED__: JSON.stringify(DIR), __BYTES__: String(first) }, plugins: [lift], logLevel: 'warning' })).outputFiles[0].contents, name = `game-${sha(js)}.js`; writeFileSync(join(OUT, name), js);
+
+let page = readFileSync(join(ROOT, 'index.html'), 'utf8'); for (const f of readdirSync(join(ROOT, 'assets/fonts'))) { const b = readFileSync(join(ROOT, 'assets/fonts', f)), to = f.replace(/(\.\w+)$/, `-${sha(b)}$1`); writeFileSync(join(OUT, DIR, to), b); page = page.replaceAll('assets/fonts/' + f, `${DIR}/${to}`); }
+page = page.replace(/<script type="importmap">.*?<\/script>\n?/s, `<link rel="modulepreload" href="${name}">\n<link rel="preload" href="${DIR}/rapier.wasm.gz" as="fetch" crossorigin>\n`).replace("import('./src/main.js')", `import('./${name}')`); if (/src\/main|assets\//.test(page)) throw new Error('the page still points at the source'); writeFileSync(join(OUT, 'index.html'), page);
+writeFileSync(join(OUT, 'card.jpg'), readFileSync(join(ROOT, 'assets/card.jpg')));
+writeFileSync(join(OUT, '_headers'), `/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n/${DIR}/*\n  Cache-Control: public, max-age=31536000, immutable\n/game-*\n  Cache-Control: public, max-age=31536000, immutable\n`);
+console.log(`dist: script ${kb(js.length)} (${kb(gzipSync(js).length)} sent), before the first picture ${(first / 1048576).toFixed(1)} MB, sounds afterwards ${(later / 1048576).toFixed(1)} MB, ${files.size} files`);
