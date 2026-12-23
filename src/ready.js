@@ -37,7 +37,7 @@ export function understudies(R, twins) {
 export async function compile(R, objects, tick = () => {}, { scene = R.scene, screen = false } = {}) {
   const { r, camera } = R, flat = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }); r.setRenderTarget(screen ? null : flat); r.compile({ traverse: (f) => objects.forEach(f), traverseVisible() {} }, camera, scene); r.setRenderTarget(null); flat.dispose();
   const mine = new Set(), maps = new Set(); for (const o of objects) for (const m of [o.material].flat()) { for (const p of r.properties.get(m).programs?.values() || []) mine.add(p); for (const v of Object.values(m)) if (v?.isTexture && v.image && !v.isRenderTargetTexture) maps.add(v); }
-  const t0 = performance.now(), wait = [...maps]; let t = t0; while (performance.now() - t0 < 60000) { while (wait.length && performance.now() - t < 10) r.initTexture(wait.pop()); let k = 0; for (const p of mine) if (p.isReady()) k++; tick(k / mine.size); if (k === mine.size && !wait.length) break; await nap(wait.length ? 0 : 30); t = performance.now(); }
+  const t0 = performance.now(), wait = [...maps]; let t = t0; while (performance.now() - t0 < 60000) { while (wait.length && performance.now() - t < 10) r.initTexture(wait.pop()); let k = 0; for (const p of mine) if (p.isReady() !== false) k++; /* null: thrown away meanwhile, so nothing to wait for */ tick(k / mine.size); if (k === mine.size && !wait.length) break; await nap(wait.length ? 0 : 30); t = performance.now(); }
 }
 // The first time a shader meets a new shape layout or a new kind of blending, the graphics chip stops to build the pair. Draw one example of
 // each pair into a picture nobody sees, more at a time when it goes fast and one by one when it does not, so the screen keeps moving
