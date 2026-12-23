@@ -8,7 +8,19 @@ export const ROOM = { x: 3.4, z: 2.7, h: 2.75, probe: new THREE.Vector3(0.2, 1.0
 
 // most of a frame goes on lighting. A lamp that is off, out of reach or behind the surface adds nothing, so do not work it out
 { const k = 'lights_fragment_begin', C = THREE.ShaderChunk, need = 'if ( directLight.visible && dot( directLight.color, vec3( 1.0 ) ) > 0.002 && ( dot( geometryNormal, directLight.direction ) > 0.0 || dot( geometryClearcoatNormal, directLight.direction ) > 0.0 ) ) ', re = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
-  C[k] = C[k].replaceAll(re, need + '{ ' + re + ' }').replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( spotShadowMap[ i ], spotLightShadow.shadowMapSize, spotLightShadow.shadowIntensity, spotLightShadow.shadowBias, spotLightShadow.shadowRadius, vSpotLightCoord[ i ] ) : 1.0;', need.replace('visible &&', 'visible && receiveShadow &&') + 'directLight.color *= getShadow( spotShadowMap[ i ], spotLightShadow.shadowMapSize, spotLightShadow.shadowIntensity, spotLightShadow.shadowBias, spotLightShadow.shadowRadius, vSpotLightCoord[ i ] );');
+  // three writes the sums out again for every lamp, ten times over, and all of it has to be built for every material before the game can start. One loop does the same
+  const cut = (from, to, put) => { const a = C[k].indexOf(from), b = C[k].indexOf(to, a); if (a < 0 || b < 0) throw new Error('three has moved its lights'); C[k] = C[k].slice(0, a) + put + C[k].slice(b + to.length); }, one = need + '{ ' + re + ' }', loop = '#pragma unroll_loop_start', end = '#pragma unroll_loop_end';
+  cut(loop, end, `for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) { getPointLightInfo( pointLights[ i ], geometryPosition, directLight ); ${one} }`);
+  cut(loop, end, `float shade[ NUM_SPOT_LIGHTS ];
+  ${loop}
+  for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) {
+    shade[ i ] = 1.0;
+    #if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS )
+    spotLightShadow = spotLightShadows[ i ]; getSpotLightInfo( spotLights[ i ], geometryPosition, directLight ); ${need.replace('visible &&', 'visible && receiveShadow &&')}shade[ i ] = getShadow( spotShadowMap[ i ], spotLightShadow.shadowMapSize, spotLightShadow.shadowIntensity, spotLightShadow.shadowBias, spotLightShadow.shadowRadius, vSpotLightCoord[ i ] );
+    #endif
+  }
+  ${end}
+  for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) { getSpotLightInfo( spotLights[ i ], geometryPosition, directLight ); directLight.color *= shade[ i ]; ${one} }`);
   // a lamp mirrored in the polished floor should glint, not blind
   C.lights_fragment_end += '\nreflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 1.6 ) );\n';
   // the same soft edge from 9 looks at the shadow map instead of 16
@@ -47,20 +59,4 @@ export function makeRenderer(canvas, tier) {
     time(n = 4) { const gl = r.getContext(), px = new Uint8Array(4), done = () => { r.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }; api.render(0.016); done(); const t = performance.now(); for (let i = 0; i < n; i++) api.render(0.016); done(); return (performance.now() - t) / n; },
     render(dt) { r.info.reset(); r.toneMappingExposure = api.exposure; comp.render(dt); } };
   return api;
-}
-
-// build every shader once, before anybody is looking: same lights, same reflections and same colour space as the real picture
-export async function warm(R, twins, tick) {
-  const { r, scene, camera } = R, cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), pm = new THREE.PMREMGenerator(r); R.envTarget = pm.fromCubemap(cube.texture); scene.environment = R.envTarget.texture; cube.dispose(); pm.dispose();
-  const flat = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), extra = new THREE.Group(), g = new THREE.PlaneGeometry(0.001, 0.001); for (const m of twins) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.castShadow = !m.transparent; o.receiveShadow = true; o.position.y = -5; extra.add(o); }
-  // shadows are drawn with one shared material whose program depends on what was drawn just before: have every kind ready, or the first of each stops the game for a moment
-  const dot = new THREE.DataTexture(new Uint8Array(4), 1, 1); let bones = null; scene.traverse((o) => { if (o.isSkinnedMesh) bones ||= o; }); for (const side of [THREE.BackSide, THREE.DoubleSide]) for (const map of [null, dot]) for (const kind of ['one', 'many', 'tinted', 'bones']) { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side, map }); let o; if (kind === 'one') o = new THREE.Mesh(g, m); else if (kind === 'bones') { if (!bones) continue; o = new THREE.SkinnedMesh(bones.geometry, m); o.bind(bones.skeleton, bones.bindMatrix); o.visible = false; } else { o = new THREE.InstancedMesh(g, m, 1); if (kind === 'tinted') o.setColorAt(0, new THREE.Color()); } o.position.y = -5; extra.add(o); } scene.add(extra);
-  r.setRenderTarget(flat); r.compile(scene, camera); r.setRenderTarget(null); const L = r.info.programs, t = performance.now(); while (performance.now() - t < 60000) { let k = 0; for (const p of L) if (p.isReady()) k++; tick(k / L.length); if (k === L.length) break; await new Promise((f) => setTimeout(f, 40)); }
-  flat.dispose(); return () => { scene.remove(extra); g.dispose(); };
-}
-
-// photograph the finished room from its middle and use that as its own ambient light and reflections. Twice, so light bounces.
-export async function probe(R, hide = [], breathe = () => {}) {
-  const { r, scene } = R, rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cam = new THREE.CubeCamera(0.05, 40, rt), pm = new THREE.PMREMGenerator(r); cam.position.copy(ROOM.probe); scene.add(cam); for (const h of hide) h.visible = false;
-  let out = R.envTarget; R.envTarget = null; for (let i = 0; i < 2; i++) { await breathe(); cam.update(r, scene); const t = pm.fromCubemap(rt.texture); scene.environment = t.texture; out?.dispose(); out = t; } for (const h of hide) h.visible = true; scene.remove(cam); rt.dispose(); pm.dispose(); R.envTarget?.dispose(); R.envTarget = out; return out;
 }
