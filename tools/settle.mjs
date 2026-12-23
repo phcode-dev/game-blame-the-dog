@@ -1,0 +1,6 @@
+// node tools/settle.mjs [address]   Lets everything in the room drop into place and writes down where it came to rest, in src/homes.js.
+// Run it after moving, adding or resizing anything in src/props.js. Needs playwright (set MODULES to a folder that has it in node_modules).
+import { createRequire } from 'module'; import { writeFileSync } from 'fs'; import { fileURLToPath } from 'url'; import { join } from 'path';
+const ROOT = fileURLToPath(new URL('..', import.meta.url)), { chromium } = createRequire(join(process.env.MODULES || ROOT, 'x.js'))('playwright'), b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage();
+await p.goto((process.argv[2] || 'http://127.0.0.1:8771') + '/index.html?settle&fixed'); await p.waitForFunction('window.homes', null, { timeout: 60000 }); const homes = await p.evaluate('homes'); await b.close();
+writeFileSync(join(ROOT, 'src/homes.js'), `// Where everything in the room stands, worked out once (tools/settle.mjs) so that things can arrive in any order.\n// name: [x, y, z, and which way it faces as a quaternion]\nexport default {\n${Object.entries(homes).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)},`).join('\n')}\n};\n`); console.log(Object.keys(homes).length, 'things in place');

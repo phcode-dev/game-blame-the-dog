@@ -1,0 +1,7 @@
+// What has to be here before anybody can start, and what may follow during the introduction. The build counts them separately.
+// The first scenes are the stockings, the dog in its bed and the glass on the table: everything they do not need, or hardly show, comes later.
+export const LATER = ['dutch_ship_medium', 'brass_candleholders', 'ceramic_vase_04', 'carved_wooden_elephant', 'antique_ceramic_vase_01', 'ornate_mirror_01', 'mantel_clock_01', 'marble_bust_01', 'brass_vase_01', 'chinese_console_table', 'round_wooden_table_01', 'book_encyclopedia_set_01', 'vintage_oil_lamp', 'standing_picture_frame_01', 'ceramic_vase_01', 'horse_statue_01', 'strawberry_chocolate_cake', 'tea_set_01', 'brass_goblets', 'croissant', 'concrete_cat_statue', 'rubber_duck_toy', 'street_rat', 'potted_plant_01', 'potted_plant_04', 'Ukulele_01', 'throw_pillows_01', 'fancy_picture_frame_02'];
+// surfaces the room is built from, asked for straight away instead of when the first wall goes up
+export const SURFACES = [...['herringbone_parquet', 'painted_plaster_wall', 'dark_wooden_planks', 'marble_01', 'red_brick'].flatMap((n) => ['col', 'nrm', 'arm'].map((k) => `${n}_${k}`)), ...['wool_boucle', 'terry_cloth', 'velour_velvet', 'waffle_pique_cotton'].flatMap((n) => ['nrm', 'arm'].map((k) => `${n}_${k}`))];
+// the few sounds the introduction makes
+export const HEARD = ['nudge1', 'nudge2', 'nudge3', 'glass1', 'glass2', 'glass3', 'fire', 'chime', 'groan1', 'clink1', 'clink2', 'soft1', 'soft2'];

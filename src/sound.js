@@ -1,9 +1,9 @@
 // Real recordings, placed in the room.
-import { grab } from './load.js';
+import { grab } from './load.js'; import { HEARD } from './waves.js';
 const FILES = 'meow1 meow2 meow3 meow4 hiss yowl purr bark1 bark2 whine1 whine2 snore ceramic1 ceramic2 ceramic3 ceramic4 glass1 glass2 glass3 bauble1 bauble2 bauble3 bauble4 clink1 clink2 nudge1 nudge2 nudge3 wood thud1 thud2 thud3 soft1 soft2 crash treecrash clang ring rip1 rip2 rip3 wrap step1 step2 step3 step4 step5 creak1 creak2 dooropen doorshut tick chime fire wind vacuum bells groan1 sigh1 sigh2 mansnore'.split(' ');
 const sets = {}; for (const f of FILES) { const k = f.replace(/\d+$/, ''); (sets[k] ||= []).push(f); }
 export function makeSound() {
-  let ctx = null, out, room, slow = 1; const raw = {}, buf = {}, loops = {}, last = {}; for (const f of FILES) raw[f] = grab(`sfx/${f}.m4a`, true);
+  let ctx = null, out, room, slow = 1; const raw = {}, buf = {}, loops = {}, last = {}; for (const f of FILES) raw[f] = grab(`sfx/${f}.m4a`, HEARD.includes(f) ? 1 : 2);
   // some phones only let sound in on a later touch, or take it away after a trip to another app
   for (const k of ['click', 'touchend', 'keydown']) addEventListener(k, () => { if (ctx && !S.asleep && ctx.state !== 'running') ctx.resume(); });
   const S = { muted: false, ready: false,
