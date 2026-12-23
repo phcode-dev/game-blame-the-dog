@@ -52,13 +52,15 @@ export function makeRenderer(canvas, tier) {
 // build every shader once, before anybody is looking: same lights, same reflections and same colour space as the real picture
 export async function warm(R, twins, tick) {
   const { r, scene, camera } = R, cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), pm = new THREE.PMREMGenerator(r); R.envTarget = pm.fromCubemap(cube.texture); scene.environment = R.envTarget.texture; cube.dispose(); pm.dispose();
-  const flat = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), extra = new THREE.Group(), g = new THREE.PlaneGeometry(0.001, 0.001); for (const m of twins) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.position.y = -5; extra.add(o); } scene.add(extra);
+  const flat = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType }), extra = new THREE.Group(), g = new THREE.PlaneGeometry(0.001, 0.001); for (const m of twins) { const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.castShadow = !m.transparent; o.receiveShadow = true; o.position.y = -5; extra.add(o); }
+  // shadows are drawn with one shared material whose program depends on what was drawn just before: have every kind ready, or the first of each stops the game for a moment
+  const dot = new THREE.DataTexture(new Uint8Array(4), 1, 1); let bones = null; scene.traverse((o) => { if (o.isSkinnedMesh) bones ||= o; }); for (const side of [THREE.BackSide, THREE.DoubleSide]) for (const map of [null, dot]) for (const kind of ['one', 'many', 'tinted', 'bones']) { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side, map }); let o; if (kind === 'one') o = new THREE.Mesh(g, m); else if (kind === 'bones') { if (!bones) continue; o = new THREE.SkinnedMesh(bones.geometry, m); o.bind(bones.skeleton, bones.bindMatrix); o.visible = false; } else { o = new THREE.InstancedMesh(g, m, 1); if (kind === 'tinted') o.setColorAt(0, new THREE.Color()); } o.position.y = -5; extra.add(o); } scene.add(extra);
   r.setRenderTarget(flat); r.compile(scene, camera); r.setRenderTarget(null); const L = r.info.programs, t = performance.now(); while (performance.now() - t < 60000) { let k = 0; for (const p of L) if (p.isReady()) k++; tick(k / L.length); if (k === L.length) break; await new Promise((f) => setTimeout(f, 40)); }
   flat.dispose(); return () => { scene.remove(extra); g.dispose(); };
 }
 
 // photograph the finished room from its middle and use that as its own ambient light and reflections. Twice, so light bounces.
-export function probe(R, hide = []) {
+export async function probe(R, hide = [], breathe = () => {}) {
   const { r, scene } = R, rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cam = new THREE.CubeCamera(0.05, 40, rt), pm = new THREE.PMREMGenerator(r); cam.position.copy(ROOM.probe); scene.add(cam); for (const h of hide) h.visible = false;
-  let out = R.envTarget; R.envTarget = null; for (let i = 0; i < 2; i++) { cam.update(r, scene); const t = pm.fromCubemap(rt.texture); scene.environment = t.texture; out?.dispose(); out = t; } for (const h of hide) h.visible = true; scene.remove(cam); rt.dispose(); pm.dispose(); R.envTarget?.dispose(); R.envTarget = out; return out;
+  let out = R.envTarget; R.envTarget = null; for (let i = 0; i < 2; i++) { await breathe(); cam.update(r, scene); const t = pm.fromCubemap(rt.texture); scene.environment = t.texture; out?.dispose(); out = t; } for (const h of hide) h.visible = true; scene.remove(cam); rt.dispose(); pm.dispose(); R.envTarget?.dispose(); R.envTarget = out; return out;
 }
