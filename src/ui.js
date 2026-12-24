@@ -42,7 +42,12 @@ export function makeUI() {
         <fieldset><legend>Cause of damage</legend>${WHO.map(([w, v]) => `<p class="${v > 0 ? 'yes' : ''}${w === 'Dog' ? ' dog' : ''}"><i aria-hidden="true"></i>${w}${v > 0 ? `<b>${gbp(v)}</b>` : ''}</p>`).join('')}</fieldset>
         <div class="verdict"><p><b>${rank[0]}</b> ${rank[1]}</p><small>${S.dares.size} of ${DARES.length} tricks${best ? `. Best night: ${gbp(Math.max(best, got))} blamed on others` : ''}</small></div><p class="sign">Signed, <span>Dad</span></p>`;
       const paws = N.claim.querySelector('.paws'); paws.innerHTML = ''; for (let i = 0; i < 6; i++) { const p = el('i'); p.style.cssText = `left:${8 + i * 15}%;top:${86 - i * 11 - (i % 2) * 5}%;transform:rotate(${28 + (i % 2) * 9}deg);animation-delay:${0.7 + i * 0.13}s`; paws.append(p); }
-      N.claim.hidden = false; requestAnimationFrame(() => { N.claim.classList.add('on'); N.claim.querySelector('h2').focus({ preventScroll: true }); }); $('#again').onclick = again; const sh = $('#share'), text = `I did ${gbp(S.total)} of damage on Christmas Eve and blamed ${gbp(got)} of it on somebody else.`; sh.textContent = 'Tell someone'; sh.onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'Blame the Dog', text, url: location.href.split('?')[0] }); else { await navigator.clipboard.writeText(`${text} ${location.href.split('?')[0]}`); sh.textContent = 'Copied'; setTimeout(() => (sh.textContent = 'Tell someone'), 1800); } } catch { /* closed the sheet */ } };
+      const link = `${location.href.split(/[?#]/)[0]}?shared=true`;
+      N.claim.hidden = false; requestAnimationFrame(() => { N.claim.classList.add('on'); N.claim.querySelector('h2').focus({ preventScroll: true }); }); $('#again').onclick = again; const sh = $('#share'), text = `I did ${gbp(S.total)} of damage on Christmas Eve and blamed ${gbp(got)} of it on somebody else.`; sh.textContent = 'Tell someone';
+      sh.onclick = async () => {
+        window.track?.('share_click', { method: navigator.share ? 'share' : 'copy' });
+        try { if (navigator.share) await navigator.share({ title: 'Blame the Dog', text, url: link }); else { await navigator.clipboard.writeText(`${text} ${link}`); sh.textContent = 'Copied'; setTimeout(() => (sh.textContent = 'Tell someone'), 1800); } } catch { /* closed the sheet */ }
+      };
     },
   };
   for (const b of document.querySelectorAll('[data-credits]')) b.onclick = () => N.credits.showModal(); N.credits.addEventListener('click', (e) => { if (e.target === N.credits) N.credits.close(); }); return U;

@@ -401,6 +401,62 @@ dialog button { font-weight: 700; padding: 13px 0; text-decoration: underline; }
 // if something never arrives, say so and offer another go, whatever part of the game is missing
 window.oops = (e) => { if (window.ready) return; console.error(e); const gl = /webgl/i.test(e && e.message), p = document.getElementById('sub'), b = document.getElementById('go'), s = document.getElementById('start'); window.story?.stop(); s.classList.remove('telling'); s.classList.add('can'); document.getElementById('tale')?.remove(); document.getElementById('walk').hidden = document.getElementById('pct').hidden = true; p.textContent = gl ? 'This browser cannot draw the living room. It needs WebGL 2: try a newer browser, or turn on hardware acceleration.' : 'Something got lost on the way here. Probably the dog.'; b.textContent = 'Try again'; b.disabled = false; b.style.pointerEvents = 'auto'; b.onclick = () => location.reload(); };
 </script>
+<script>
+{
+  const TAG_ID = 'GTM-NSFSWPQK';
+  const SITE = 'blame-the-dog.phcode.io';
+
+  const stored = (storage, key) => {
+    try {
+      return window[storage].getItem(key);
+    } catch {
+      return null;
+    }
+  };
+
+  const enabled = location.hostname === SITE || !!stored('localStorage', 'enable_ga');
+
+  window.dataLayer = window.dataLayer || [];
+  const gtag = function () {
+    dataLayer.push(arguments);
+  };
+
+  window.track = (name, details = {}) => {
+    if (enabled) {
+      gtag('event', name, details);
+    }
+  };
+
+  if (enabled) {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=' + TAG_ID;
+    document.head.append(script);
+
+    gtag('js', new Date());
+
+    const replay = stored('sessionStorage', 'again') === '1';
+    const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+    const shared = new URLSearchParams(location.search).get('shared') === 'true';
+
+    if (replay) {
+      track('play_again');
+    } else if (!reloaded) {
+      track('site_open');
+      if (shared) {
+        track('shared_open');
+      }
+    }
+
+    addEventListener('click', (event) => {
+      const link = event.target.closest?.('a[href^="https://phcode.dev"]');
+      if (link) {
+        track('phoenix_click', { from: link.id === 'made' ? 'badge' : 'credits' });
+      }
+    });
+  }
+}
+</script>
 <script type="module">import('./src/main.js').catch(window.oops);</script>
 </body>
 </html>

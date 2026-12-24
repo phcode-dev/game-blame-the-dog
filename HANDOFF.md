@@ -53,6 +53,12 @@ One night in one room, played from a cat's height. Everything can be knocked ove
 
 `?skip` goes straight to the game. `?q=high`, `?q=mid` or `?q=low` picks a quality level, `?ease=4` forces the lightest picture, `?fixed` stops it adapting. `window.__g` holds the running game for testing. The loading story plays once per browser: clear `dog:told` from local storage to see it again. `?bake` recalculates the ambient light, needed after the room or its lamps change (`assets/tex/room_light.webp`).
 
+## Analytics
+
+Google Analytics, at the bottom of `index.html`. It only counts on blame-the-dog.phcode.io. To try it locally, run `localStorage.setItem('enable_ga', 'true')` and reload.
+
+Events: `site_open`, `shared_open` (came from a shared link), `game_start`, `game_end`, `play_again`, `share_click`, `phoenix_click`.
+
 ## Assets
 
 `assets/` has the small versions the game uses. The full-size originals live in `source/`, which is not in the repository. Surfaces are AVIF; mirrors keep finer normals and the furniture nearest the camera is simplified less (`STAGE`). To rebuild: `node tools/shrink.mjs source assets` (needs `@gltf-transform/core`, `extensions` and `functions`, `meshoptimizer` and `sharp`).
