@@ -12,7 +12,7 @@ Serve this folder with anything and open `index.html`:
 
 ## Put it on the web
 
-Every push to `main` is built and published to https://blame-the-dog.phcode.io by GitHub Pages (`.github/workflows/pages.yml`).
+Every push to the `prod` branch is built and published to https://blame-the-dog.phcode.io by GitHub Pages (`.github/workflows/pages.yml`).
 
 To put it on Cloudflare instead:
 
