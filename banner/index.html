@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Blame the Dog</title>
+<!--
+  The Christmas banner for the Phoenix Code app, made to sit in a frame 110 px tall at any width.
+  A cat, a bauble and a sleeping dog on a strip of the website's Christmas sky.
+
+  The sky, the clouds and the snow are drawn here, so the banner is never empty. The cat and dog are one
+  flat picture that follows after. It plays once, then stops drawing. The whole strip links to the game.
+
+  Cat and dog: "Orange Tabby" and "Golden Retriever" by vinish.dev (https://vinish.dev/free-3d-models/),
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), modified. The game's credits say the same.
+  Lettering: Lilita One by Juan Montoreano and Plus Jakarta Sans by Tokotype, both SIL Open Font License 1.1.
+-->
+<style>
+@font-face { font-family: "Tag"; font-weight: 800; src: url(data:font/woff2;base64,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) format("woff2"); } /* Plus Jakarta Sans, only the letters used */
+@font-face { font-family: "Talk"; src: url(data:font/woff2;base64,d09GMgABAAAAAAUIAA8AAAAACPAAAASzAAEAgwAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbEBwaBmAAdBEICockhXIBNgIkAzQLHAAEIAWEOgcgDAcbHAdALgdscO1GVA+yNsTQlHpxjfHEpkUe0h8bN4LA7t/Ze1+IwApsZXV56VnHJawqqSAe6GGXpJC5AdTUB3g0t4F3QrmKeCO5hfQmM62d4df5E9K6mKzIBpawtLyr94YkpCUqzUn4UChMEiHq/gcIh53/9oX//73j+3/LAxpTE0o8kTFvtzbOi61JYfRMGoCBrGFtwQXaCZAC1syJjTR6igANI83vdieBAkAihAIhkKdAEcC3KYcBMn1MTBh0ASTRiRRBJskxNAfYoL0Zj7Tyi4Q4hq16D7GyhjUQnyr854HUVngYpRO/knmlBpQNqUoZmGAtjtHHUcBkqEmMoR9EcSXy/6KGHaQUf6e776iemqqSrHRB7EL8VzEqJKj0ySKiLYgZHJDBnaPQAqdE5EiRpzEHAdOazl+HgdE+aX04rUkbvhGjLSFC2w1KkXLYatZUbswnzWWtXl2hLo8IJUaUxHcG+23308jkniu7D5WW0FM+OK8Ys/pemQOMWN2xfNvhww2PDdwffvBgF4f11tTfDSmSn+7/NOfBShWVlkg+DoiY+Brq0JtsV+9Kl0fgGWhF3OTNfACu5oNzyWqii0AnE+UI+FxqLleMiON+XpeEumgWkszcmL5f8QqMh2QAiZ/tz/PBt2j0IKBL8syXnOW9E7suA+a9Q6RHx7XxFAm3DsS5VKRiUh5R9BqlmcahbH05OxscVsmpIv/ckGGV6bKOx7ezUrjUbwhj/CkB/Gm8IqLXOeBWgp/HGyOcx4V5e8b3ogziEeEJorSgdJIRkXGi1PbRowzSXTal5W8B48+i4dK2nORxf/97vrizdvFUg0Q2BgzjbhyU/oGh04i+H7vbaO0bHJu5NAyjqfUVrVgtwEwd7kSQtdkn7NxQi5Jfj0ubTY7k9eyXMTZvf/3Ws+1JTEXs9Qg3y0V537moEnCaRewk68c/L+um2orQTOwtwuQIzQaheL6WHHRriMeZhEn819ljPOWlKSK6AXzMwPcScrfipBzvnFcn1q/Iqcu++Pscr8fFxs+RzvbLLQL+O1Tjuuzt3UKcjZZcfrlUjFGwaeXk6kx0QvpRna2YqUk0Fmt7fjX2DvQK1o8WF2LpVyqTxGYcRvRqTaNL5U2sHEzTXUKD2FMyr6Q+LN8R1cvpPZ+aP4uFj7Iv0RfL/6xuwB4aTftYmdImlbU0BAcCYd2TkxRed3LDVwIRewFXmxJ34HlfkJbz/+Q72SJHAoLU1v9ckCqDWFbyWpBHKXQRx4jqRD0pE/1QMqHGmuBCUXzVNCiJpmhQx4qKEaGXfJAvUKgxFCQIgc4cQEojmMggBI5xMhUGh7nzFWkTd7rxBUoRRZASQIC3Pg5SJEiShK2RFOKxKR8wQSbCrOTnRINiaO1BF7YWQsh7TnhRKn0iOMRTEhKwwsSYSIahgF59BmZAbkQ/4GJCsZmA0DwKmZ1tSBBjRmsdeCaHZolCjCe/l2A8cTeMBdH+BBMRy89c3HtAIHq1RZMaMCI7zsRUVAVIErsSx2wDOwfmqXjKoH81GcEsdmfIkzMbn5PLCisOkGAMVqc4cdHIM8OAK7GJ6Go0eS4oIoZv7uielW4QZ///tdJ+KP63jHwAAA==) format("woff2"); } /* Lilita One, likewise */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #071443; }
+a { position: absolute; inset: 0; display: block; outline-offset: -3px; outline-color: #fff; -webkit-tap-highlight-color: transparent; }
+canvas { position: absolute; left: 0; top: 0; }
+#pair { opacity: 0; transition: opacity 0.5s ease; }
+.in #pair { opacity: 1; }
+span {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    padding: 0.62em 0.9em 0.62em 2.1em;
+    color: #1b130c;
+    background:
+        radial-gradient(circle at 1.15em 50%, #0a0605 0 0.23em, #8a6a40 0.27em 0.38em, transparent 0.42em),
+        linear-gradient(170deg, #f7e2b8, #dcb87e);
+    clip-path: polygon(0.85em 0, 100% 0, 100% 100%, 0.85em 100%, 0 72%, 0 28%);
+    font: 800 13px/1 "Tag", system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -34px) rotate(16deg);
+    transition: opacity 0.12s ease, transform 0.62s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.done span { opacity: 1; transform: translate(-50%, 0) rotate(-4deg); }
+.done.over span { transform: translate(-50%, -2px) rotate(0deg) scale(1.06); }
+span b { display: grid; gap: 0.24em; font-size: 1.12em; }
+span small { font-size: 0.76em; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { #pair, span { transition: none; } }
+</style>
+</head>
+<body>
+<a href="https://blame-the-dog.phcode.io/?utm_source=phoenix_app&amp;utm_medium=in_app&amp;utm_campaign=christmas_cat" target="_blank" rel="noopener" aria-label="Play Blame the Dog, our Christmas game">
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="pair" aria-hidden="true"></canvas>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <canvas id="talk" aria-hidden="true"></canvas>
+    <span aria-hidden="true"><b><small>Play our Christmas game</small>Blame the Dog</b><svg viewBox="0 0 10 12" width="8" height="10"><path d="M1 1.2v9.6L9.4 6z" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+</a>
+<script>
+// Where each picture sits on the sheet: [x, y, width, height, left, top], the last two from the point on the ground they stand on
+const SCALE = 240, FRAMES = {
+    act: [[105,646,150,78,-91,-76],[763,806,150,76,-91,-74],[460,885,150,73,-91,-72],[460,885,150,73,-91,-72],[0,963,150,70,-91,-69],[0,963,150,70,-91,-69],[0,963,150,70,-91,-69],[152,963,151,70,-92,-69],[152,963,151,70,-92,-69],[152,963,151,70,-92,-69],[152,963,151,70,-92,-69],[1251,885,153,72,-92,-71],[152,885,153,75,-92,-74],[915,806,152,76,-92,-75],[915,806,152,76,-92,-75],[1069,806,150,76,-92,-75],[1069,806,150,76,-92,-75],[1069,806,150,76,-92,-75],[1069,806,150,76,-92,-75],[1069,806,150,76,-92,-75],[1069,806,150,76,-92,-75],[1221,806,147,76,-91,-75],[1221,806,147,76,-91,-75],[1221,806,147,76,-91,-75],[1221,806,147,76,-91,-75],[612,885,151,73,-92,-72],[305,963,151,70,-92,-69],[305,963,151,70,-92,-69],[458,963,152,70,-92,-69],[458,963,152,70,-92,-69],[458,963,152,70,-92,-69],[764,963,152,69,-92,-68],[918,963,166,69,-92,-68],[918,963,166,69,-92,-68],[1086,963,168,69,-92,-68],[1086,963,168,69,-92,-68],[1256,963,157,69,-92,-68],[1415,963,152,69,-92,-68],[1406,885,152,72,-91,-71],[307,885,151,74,-91,-73],[1370,806,148,76,-91,-75],[1370,806,148,76,-91,-75],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1308,646,147,77,-91,-76],[1457,646,150,77,-91,-76],[0,727,166,77,-91,-76],[0,727,166,77,-91,-76],[0,727,166,77,-91,-76],[0,727,166,77,-91,-76],[168,727,164,77,-92,-76],[334,727,149,77,-92,-76],[765,885,151,73,-92,-72],[612,963,150,70,-92,-69],[612,963,150,70,-92,-69],[0,1035,151,69,-92,-68],[0,1035,151,69,-92,-68],[0,1035,151,69,-92,-68],[0,1035,151,69,-92,-68],[0,1035,151,69,-92,-68],[153,1035,150,69,-91,-68],[153,1035,150,69,-91,-68],[153,1035,150,69,-91,-68],[257,646,148,78,-90,-72],[1096,563,144,79,-90,-75],[407,646,136,78,-90,-75],[415,563,134,80,-90,-76],[1242,563,130,79,-88,-76],[1374,563,122,79,-83,-76],[1498,563,115,79,-77,-75],[551,563,109,80,-72,-75],[1402,478,107,81,-70,-75],[1402,478,107,81,-70,-75],[1402,478,107,81,-70,-75],[225,478,111,82,-72,-75],[225,478,111,82,-72,-75],[225,478,111,82,-72,-75],[225,478,111,82,-72,-75],[662,563,106,80,-68,-75],[0,646,103,79,-65,-75],[770,563,99,80,-62,-75],[770,563,99,80,-62,-75],[1511,478,96,81,-60,-75],[1511,478,96,81,-60,-75],[0,563,99,81,-63,-75]],
+    point: [[871,563,111,80,-73,-75],[984,563,110,80,-72,-75],[101,563,116,81,-70,-75],[338,478,128,82,-69,-75],[468,478,132,82,-69,-75],[602,478,132,82,-69,-75],[602,478,132,82,-69,-75],[736,478,134,82,-71,-75]],
+    sit: [[219,563,100,81,-65,-75],[872,478,98,82,-63,-76],[321,563,92,81,-57,-76],[972,478,94,82,-61,-76],[1570,370,102,83,-68,-76],[1570,370,102,83,-68,-76],[1068,478,103,82,-67,-76],[0,478,108,83,-72,-76],[110,478,113,83,-76,-76],[110,478,113,83,-76,-76],[1173,478,111,82,-73,-75],[1286,478,114,82,-75,-75],[1286,478,114,82,-75,-75]],
+    walk: [[545,646,151,78,-92,-77],[698,646,151,78,-92,-77],[485,727,150,77,-91,-76],[637,727,150,77,-91,-76],[789,727,150,77,-91,-76],[941,727,150,77,-91,-76],[1093,727,150,77,-91,-76],[1245,727,149,77,-90,-76],[1396,727,150,77,-91,-77],[1548,727,150,77,-91,-77],[851,646,150,78,-91,-77],[1003,646,150,78,-91,-77],[0,806,150,77,-91,-76],[152,806,150,77,-91,-76],[1520,806,150,76,-91,-75],[0,885,150,76,-91,-75],[304,806,151,77,-92,-76],[457,806,151,77,-92,-76],[610,806,151,77,-92,-76],[1155,646,151,78,-92,-77]],
+    sleep: [[641,1035,337,65,-147,-58],[641,1035,337,65,-147,-58],[641,1035,337,65,-147,-58],[641,1035,337,65,-147,-58],[641,1035,337,65,-147,-58]],
+    sorry: [[937,0,310,123,-120,-116],[0,129,309,122,-120,-115],[311,129,310,120,-120,-113],[623,129,309,118,-119,-111],[1243,129,309,116,-119,-109],[0,253,309,115,-119,-108],[311,253,309,113,-119,-106],[622,253,308,110,-118,-103],[932,253,308,108,-118,-101],[1242,253,308,106,-118,-99],[317,370,307,103,-118,-96],[317,370,307,103,-118,-96],[317,370,307,103,-118,-96],[317,370,307,103,-118,-96]],
+    stay: [[626,370,306,103,-117,-96],[626,370,306,103,-117,-96],[626,370,306,103,-117,-96],[934,370,307,102,-117,-95],[934,370,307,102,-117,-95],[934,370,307,102,-117,-95]],
+    wake: [[305,1035,334,67,-145,-60],[918,885,331,73,-142,-66],[1243,370,325,88,-135,-81],[0,370,315,106,-125,-99],[934,129,307,118,-118,-111],[313,0,310,125,-120,-118],[0,0,311,127,-121,-120],[0,0,311,127,-121,-120],[0,0,311,127,-121,-120],[625,0,310,125,-120,-118],[1249,0,310,123,-120,-116],[1249,0,310,123,-120,-116]],
+    ball: [[980,1035,32,40,-16,-24]]
+};
+
+// everything below is in metres along the snow, then scaled to the frame
+const STAGE = { left: -0.1, right: 3.16 };
+const START = 0.26, STOP = 0.67, BALL = 1.12, DOG = 2.3, NOSE = DOG - 0.6, BALL_R = 0.066;
+const PACE = 0.4, STRIDE = 0.1523; // metres a second, and metres to one full step of the walk
+const FPS = 19, TAP = 33, PUSH = 54; // pictures a second in the act, and when the paw lands
+const REST = 14; // seconds of quiet breathing at the end, then nothing moves any more
+const POINTS = [[0.55, 3.2], [8, 10.4]]; // when the cat, unasked, points at the dog
+
+const page = document.documentElement, link = document.querySelector('a'), tag = document.querySelector('span');
+const [sky, view, front, talk] = ['sky', 'pair', 'snow', 'talk'].map(id => document.getElementById(id));
+const pen = view.getContext('2d'), ink = talk.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = k => { const x = clamp(k); return x * x * (3 - 2 * x); };
+const there = (i, n) => { if (n < 2) return 0; const k = i % (2 * n - 2); return k < n ? k : 2 * n - 2 - k; }; // there and back again
+const dice = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; // the same clouds every time
+
+let art, u = 150, dpr = 1, W = 0, H = 0, left = 0, ground = 0, raf = 0, last = 0, drawn = '';
+let part = 'wait', t = 0, x = START, dogT = -1, pointing = 0, over = false, rested = 0;
+let ball = { x: BALL, vx: 0, turn: 0 };
+const bits = [];
+let ready = false, letter = 15, line = '', said = 0, shown = ''; // what the cat is saying, and for how long
+
+function size() {
+    W = innerWidth; H = innerHeight;
+    if (W < 40 || H < 20) return; // the frame has no size yet; resize calls this again
+    dpr = Math.min(2, devicePixelRatio || 1);
+    ground = H - Math.min(15, H * 0.15);
+    u = Math.min(150, W / (STAGE.right - STAGE.left), ground / 0.6);
+    left = (W - (STAGE.right - STAGE.left) * u) / 2;
+    for (const c of [sky, view, front, talk]) {
+        c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+        c.style.width = `${W}px`; c.style.height = `${H}px`;
+    }
+    tag.style.fontSize = `${clamp(u * 0.083, 10, 12.5)}px`;
+    const best = left + (DOG + 0.37 - STAGE.left) * u, most = W - tag.offsetWidth / 2 - 5;
+    tag.style.left = `${Math.min(best, most)}px`;
+    tag.style.bottom = `${best > most ? 7 : H - ground + 0.07 * u}px`; // where there is no room beside the dog's face, it hangs below it
+    letter = Math.min(clamp(u * 0.13, 12.5, 19), (ground - 0.375 * u - 5) / 2.42); // the bubble has to fit above its head
+    scene(); drift();
+    drawn = shown = '';
+    if (art) wake();
+}
+
+// the website's Christmas sky: four banks of cloud with a valley in the middle, where the pair is
+function scene() {
+    const c = sky.getContext('2d'), roll = dice(11), half = W / 2, flat = Math.min(half * 0.5, 1.2 * u);
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const night = c.createLinearGradient(0, 0, 0, H);
+    night.addColorStop(0, '#020a30'); night.addColorStop(1, '#0c2168');
+    c.fillStyle = night; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#fff';
+    for (let i = 0; i < (W * H) / 1500; i++) { 
+        const px = roll() * W, py = roll() * H, r = 0.4 + roll() * roll() * 1.1;
+        c.globalAlpha = 0.25 + roll() * 0.65;
+        if (px > left && px < left + 1.75 * u && py < ground - 0.4 * u) continue; // none where the cat talks
+        c.beginPath(); c.arc(px, py, r, 0, 7); c.fill();
+    }
+    c.globalAlpha = 1;
+    // colour, height in the valley, height at the sides, how late it climbs, size of the puffs
+    for (const [colour, low, high, late, puff] of [['#1f366b', 0.4, 1.25, 0.7, 30], ['#31508c', 0.27, 1.12, 1.1, 26], ['#4a78bf', 0.17, 1.3, 2.2, 23], ['#ffffff', 0.08, 0.62, 2.6, 19]]) {
+        c.fillStyle = colour;
+        const line = px => H - H * (low + (high - low) * clamp((Math.abs(px - half) - flat) / (half - flat)) ** late);
+        const under = [[-puff * 2, H], [-puff * 2, line(0)]];
+        c.beginPath();
+        for (let px = -puff, r = puff; px < W + puff * 2;) {
+            const top = line(px) + roll() * 6;
+            c.moveTo(px + r, top + r); c.arc(px, top + r, r, 0, 7);
+            under.push([px, top + r]);
+            r = puff * (0.75 + roll() * 0.6);
+            const from = px, y = line(px);
+            do px += 1; while (px - from < r * 1.05 && Math.hypot(px - from, line(px) - y) < r * 1.05); // even steps along the slope, however steep
+        }
+        under.push([W + puff * 2, line(W)], [W + puff * 2, H]);
+        for (const [i, [px, y]] of under.entries()) c[i ? 'lineTo' : 'moveTo'](px, y);
+        c.closePath();
+        c.fill();
+    }
+}
+
+// the cat does the talking: to you when it peeks out, and about the dog once it has sat down
+const pop = (k, soft = 9) => (k <= 0 ? 0 : 1 - Math.exp(-soft * k) * Math.cos(15 * k));
+function speak(dt) {
+    const now = part === 'peek' && t > 0.28 && t < 1.78 ? 'hush' : part === 'sit' && (t > 0.4 || calm) ? 'blame' : '';
+    if (now !== line) { line = now; said = calm ? 9 : 0; }
+    said += dt;
+    const key = !line ? 'nothing' : line === 'blame' && said > 1.6 ? 'said' : said;
+    if (key === shown) return;
+    shown = key;
+    ink.setTransform(1, 0, 0, 1, 0, 0);
+    ink.clearRect(0, 0, talk.width, talk.height);
+    if (!line) return;
+
+    // the words first, to know how wide the bubble is
+    const s = letter, set = (k, colour) => { ink.font = `${s * k}px "Talk", system-ui, sans-serif`; ink.fillStyle = colour; };
+    set(1, ''); const first = line === 'hush' ? 'Shh' : 'It was ', a = ink.measureText(first).width, dot = ink.measureText('.').width;
+    set(1.24, ''); const b = line === 'hush' ? dot * 3 : ink.measureText('him!').width;
+    const wide = a + b + s * 1.35, tall = s * 1.78, lift = s * 0.6;
+
+    // just above its head; gone again before it ducks
+    const [hx, hy] = line === 'hush' ? [x + 0.08, -0.2] : [x + 0.1, -0.375];
+    const big = Math.max(0.01, pop(said, line === 'hush' ? 9 : 16) * (line === 'hush' ? clamp((1.76 - t) / 0.12) : 1));
+    ink.setTransform(dpr * big, 0, 0, dpr * big, (left + (hx - STAGE.left) * u) * dpr, (ground + hy * u) * dpr);
+    ink.rotate(-0.035);
+    ink.fillStyle = '#fff';
+    ink.beginPath(); ink.roundRect(-s * 0.9, -lift - tall, wide, tall, tall * 0.42); ink.fill();
+    ink.beginPath(); ink.moveTo(-s * 0.1, -lift - 2); ink.quadraticCurveTo(-s * 0.05, -lift * 0.3, -s * 0.42, s * 0.05); ink.quadraticCurveTo(s * 0.5, -lift * 0.35, s * 0.62, -lift - 2); ink.fill();
+
+    const from = -s * 0.225, foot = -lift - tall / 2 + s * 0.36;
+    set(1, '#12265f'); ink.fillText(first, from, foot);
+    if (line === 'hush') { for (let i = 0; i < 3; i++) if (said > 0.4 + i * 0.22) ink.fillText('.', from + a + i * dot, foot); return; }
+    const hit = pop(said - 0.32); // the name lands last and hardest
+    if (hit > 0) { set(1.24, '#d3222b'); ink.translate(from + a + b / 2, foot - s * 0.3); ink.scale(hit, hit); ink.rotate(-0.04); ink.fillText('him!', -b / 2, s * 0.36); }
+}
+
+// snow in front of their paws
+function drift() {
+    const s = front.getContext('2d'), shade = s.createLinearGradient(0, ground - 3, 0, H);
+    s.setTransform(dpr, 0, 0, dpr, 0, 0);
+    s.clearRect(0, 0, W, H);
+    shade.addColorStop(0, '#fff'); shade.addColorStop(1, '#cfdff4');
+    s.fillStyle = shade;
+    s.beginPath(); s.moveTo(0, H);
+    for (let px = 0; px <= W + 4; px += 4) s.lineTo(px, ground - 1.5 - 1.6 * Math.sin(px / 31 + 0.6) - 0.9 * Math.sin(px / 11 + 2));
+    s.lineTo(W, H); s.fill();
+}
+
+// one picture, standing at (px, py) metres; the ground is at 0 and up is negative
+function put(name, i, px, py, turn = 0, tall = 1) {
+    const f = FRAMES[name][i], s = u / SCALE;
+    pen.setTransform(dpr, 0, 0, dpr, (left + (px - STAGE.left) * u) * dpr, (ground + py * u) * dpr);
+    if (turn) pen.rotate(turn);
+    pen.drawImage(art, f[0], f[1], f[2], f[3], f[4] * s, f[5] * s * tall, f[2] * s, f[3] * s * tall);
+}
+
+function smash() {
+    for (let i = 0; i < 24; i++) {
+        const a = -Math.PI * (0.25 + 0.75 * Math.random()), v = 0.4 + Math.random() * 1.3;
+        bits.push({ x: ball.x + Math.cos(a) * 0.03, y: -BALL_R, vx: Math.cos(a) * v * 0.55, vy: Math.sin(a) * v, r: 0.01 + Math.random() * 0.02, turn: Math.random() * 6, spin: (Math.random() - 0.5) * 18, rest: -0.012 + Math.random() * 0.06, colour: ['#d3222b', '#a5141d', '#f0666c', '#e8a93a', '#d3222b'][i % 5] });
+    }
+    ball = null;
+    dogT = 0;
+}
+
+// which picture of each of them to show now
+function cat() {
+    if (part === 'peek') return ['sit', 0, x - 0.02, 0.4 - 0.2 * ease(t / 0.35) * (1 - ease((t - 1.75) / 0.2)), 0];
+    if (part === 'hop') { const k = clamp(t / 0.42); return ['walk', 4, x - 0.05 * (1 - k), 0.4 * (1 - k) - Math.sin(k * Math.PI) * 0.15, -0.42 * (1 - k)]; }
+    if (part === 'walk') return ['walk', Math.floor(((x - START) / STRIDE) * FRAMES.walk.length) % FRAMES.walk.length, x, 0, 0];
+    if (part === 'act') return ['act', Math.min(FRAMES.act.length - 1, Math.floor(t * FPS)), x, 0, 0];
+    if (part === 'sit') return pointing > 0 ? ['point', Math.min(FRAMES.point.length - 1, Math.floor(pointing * FRAMES.point.length)), x, 0, 0] : ['sit', calm ? 0 : there(Math.floor(t * 5), FRAMES.sit.length), x, 0, 0];
+    return null;
+}
+function dog() {
+    const breath = calm ? 1 : 1 + 0.012 * Math.round(6 * Math.sin(performance.now() / 620)) / 6;
+    if (dogT < 0) return ['sleep', there(Math.floor(performance.now() / 420), FRAMES.sleep.length), breath];
+    let i = Math.floor(dogT * FPS);
+    if (i < FRAMES.wake.length) return ['wake', i, 1];
+    i -= FRAMES.wake.length;
+    if (i < FRAMES.sorry.length) return ['sorry', i, 1];
+    return ['stay', calm ? 0 : there(Math.floor(dogT * 6), FRAMES.stay.length), 1];
+}
+
+function step(dt) {
+    t += dt;
+    if (dogT >= 0) dogT += dt;
+    if (part === 'wait' && t > 0.6) { part = 'peek'; t = 0; }
+    else if (part === 'peek' && t > 1.95) { part = 'hop'; t = 0; }
+    else if (part === 'hop' && t > 0.42) { part = 'walk'; t = 0; }
+    else if (part === 'walk') { x = Math.min(STOP, x + PACE * dt); if (x >= STOP) { part = 'act'; t = 0; } }
+    else if (part === 'act') {
+        if (ball && !ball.vx && t * FPS >= PUSH) ball.vx = 1.05;
+        if (dogT > 0.7) page.classList.add('done');
+        if (t * FPS >= FRAMES.act.length) { part = 'sit'; t = 0; }
+    }
+    if (part === 'sit') {
+        const points = !calm && (over || POINTS.some(([a, b]) => t > a && t < b));
+        pointing = clamp(pointing + (points ? dt : -dt) * 3.2);
+        rested = over ? 0 : rested + dt;
+    }
+    if (ball && ball.vx) { // it rolls through the snow until it meets a nose
+        ball.vx -= 0.35 * dt;
+        ball.x += ball.vx * dt;
+        ball.turn += (ball.vx * dt) / BALL_R;
+        if (ball.x >= NOSE - BALL_R) smash();
+    }
+    for (const b of bits) {
+        if (b.y >= b.rest && b.vy >= 0) { b.vx = b.vy = b.spin = 0; continue; } // the evidence stays where it lands
+        b.vy += 5.2 * dt; b.x += b.vx * dt; b.y = Math.min(b.rest, b.y + b.vy * dt); b.turn += b.spin * dt;
+    }
+}
+
+function draw() {
+    const c = cat(), d = dog(), rock = part === 'act' && ball && !ball.vx ? clamp((t * FPS - TAP) / 12) : 0, moving = bits.some(b => b.vy) || (ball && ball.vx);
+    const key = [c, d, rock, moving ? last : 0].join();
+    if (key === drawn) return;
+    drawn = key;
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, view.width, view.height);
+    put(d[0], d[1], DOG, 0.01, 0, d[2]);
+    if (ball) { const w = Math.sin(rock * Math.PI * 3) * (1 - rock); put('ball', 0, ball.x + (ball.vx ? 0 : 0.012 * w), -BALL_R, ball.turn + w * 0.3); }
+    if (c) put(c[0], c[1], c[2], c[3], c[4]);
+    if (bits.length) shards();
+}
+
+// the pieces lie on top of the snow, so they are drawn over it
+function shards() {
+    const s = front.getContext('2d');
+    if (bits.some(b => b.vy) || !bits.laid) {
+        drift();
+        for (const b of bits) {
+            const r = b.r * u;
+            s.setTransform(dpr, 0, 0, dpr, (left + (b.x - STAGE.left) * u) * dpr, (ground + b.y * u) * dpr);
+            s.rotate(b.turn);
+            s.fillStyle = b.colour;
+            s.beginPath(); s.moveTo(-r, -r * 0.6); s.lineTo(r, -r * 0.2); s.lineTo(r * 0.1, r); s.closePath(); s.fill();
+        }
+        bits.laid = !bits.some(b => b.vy);
+    }
+}
+
+function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    step(dt);
+    draw();
+    if (ready) speak(dt);
+    raf = rested > REST ? 0 : requestAnimationFrame(frame); // done: nothing runs while people work
+}
+function wake() { rested = 0; bits.laid = false; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+function point(on) { over = on; page.classList.toggle('over', on); if (art) wake(); }
+
+size();
+document.fonts.load('20px "Talk"', 'him').then(() => { ready = true; }, () => {});
+addEventListener('resize', size);
+link.addEventListener('pointerenter', () => point(true));
+link.addEventListener('pointerleave', () => point(false));
+link.addEventListener('focus', () => point(true));
+link.addEventListener('blur', () => point(false));
+
+(async () => {
+    for (const file of ['cat-and-dog.avif', 'cat-and-dog.webp']) { // the second for older systems
+        const picture = new Image();
+        picture.src = file;
+        try { await picture.decode(); art = picture; break; } catch (e) { /* try the next one */ }
+    }
+    if (!art) { page.classList.add('done'); return; } // no picture: the tag still says what this is
+    if (calm) { part = 'sit'; x = STOP; dogT = 99; ball = null; page.classList.add('done'); }
+    wake();
+    page.classList.add('in');
+})();
+</script>
+</body>
+</html>

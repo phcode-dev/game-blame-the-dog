@@ -59,11 +59,15 @@ Google Analytics, at the bottom of `index.html`. It only counts on blame-the-dog
 
 Events: `site_open`, `shared_open` (came from a shared link), `game_start`, `game_end`, `play_again`, `share_click`, `phoenix_click`.
 
+## In-app banner
+
+`banner/` is the Christmas banner for the Phoenix Code app, published at https://blame-the-dog.phcode.io/banner/. It is made for a frame 110 px tall at any width. `banner/banner-entry.json` is the entry for the app's `banner.json`; remove it from there after 6 January. The entry opens the game with a button, because the app catches clicks on links before the banner hears them, so a link neither closes the banner nor counts the click.
+
 ## Assets
 
 `assets/` has the small versions the game uses. The full-size originals live in `source/`, which is not in the repository. Surfaces are AVIF; mirrors keep finer normals and the furniture nearest the camera is simplified less (`STAGE`). To rebuild: `node tools/shrink.mjs source assets` (needs `@gltf-transform/core`, `extensions` and `functions`, `meshoptimizer` and `sharp`).
 
-Cat and dog are CC BY 4.0 and must stay credited. Everything else is CC0. The credits are in the game.
+Cat and dog are CC BY 4.0 and must stay credited. Everything else is CC0. The credits are in the game. The banner's lettering is Lilita One (Juan Montoreano) and Plus Jakarta Sans (Tokotype), both SIL Open Font License 1.1.
 
 ## Invented
 
