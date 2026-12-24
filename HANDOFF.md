@@ -63,6 +63,8 @@ Events: `site_open`, `shared_open` (came from a shared link), `game_start`, `gam
 
 `banner/` is the Christmas banner for the Phoenix Code app, published at https://blame-the-dog.phcode.io/banner/. It is made for a frame 110 px tall at any width. `banner/banner-entry.json` is the entry for the app's `banner.json`; remove it from there after 6 January. The entry opens the game with a button, because the app catches clicks on links before the banner hears them, so a link neither closes the banner nor counts the click.
 
+The banner speaks the languages in `WORDS` in `banner/index.html`. Add `?lang=de` (and so on) to the address to choose one; with none it follows the browser, then English. The game's name is not translated. Its two fonts hold only the letters those words use: after changing `WORDS`, run `node tools/banner-fonts.mjs <Lilita One .ttf> <Plus Jakarta Sans .ttf>` (needs `subset-font` and `fontkit`), which cuts the fonts again and pastes them in. Languages the fonts cannot write are set in the system's font. The translations were written by Claude and have not been read by native speakers.
+
 ## Assets
 
 `assets/` has the small versions the game uses. The full-size originals live in `source/`, which is not in the repository. Surfaces are AVIF; mirrors keep finer normals and the furniture nearest the camera is simplified less (`STAGE`). To rebuild: `node tools/shrink.mjs source assets` (needs `@gltf-transform/core`, `extensions` and `functions`, `meshoptimizer` and `sharp`).
